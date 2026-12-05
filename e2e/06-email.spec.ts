@@ -22,7 +22,7 @@ test('Email writes an .eml with the PDF attached and placeholders filled (file m
   });
   fs.rmSync(OUTBOX, { recursive: true, force: true });
 
-  await page.getByRole('link', { name: 'Bills' }).click();
+  await page.getByRole('link', { name: 'Bills', exact: true }).click();
   await page.getByRole('link', { name: /INV\/\d{4}-\d{2}\/0001/ }).click();
   await page.getByRole('button', { name: 'Email', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Email document' });

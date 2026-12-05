@@ -263,6 +263,7 @@ export async function writeOff(documentId: string, reason: string | null) {
       entityId: documentId,
       action: 'write_off',
       summary: `Wrote off ${d.currency} ${(out / 100).toFixed(2)} on ${d.number}${reason ? `: ${reason}` : ''}`,
+      diff: { amountMinor: out, currency: d.currency, clientId: d.clientId },
     });
   });
 }

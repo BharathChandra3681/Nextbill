@@ -15,7 +15,7 @@ export const routes: Array<{ path: string; Component: LazyExoticComponent<Compon
   { path: '/payments/:id', Component: p(() => import('./pages/payments/PaymentDetailPage')) },
   { path: '/payments/:id/edit', Component: p(() => import('./pages/payments/PaymentFormPage')) },
   { path: '/services', Component: p(() => import('./pages/ServicesPage')) },
-  { path: '/reports', Component: p(() => import('./pages/PlaceholderPage')) },
+  { path: '/reports', Component: p(() => import('./pages/ReportsPage')) },
   { path: '/settings/*', Component: p(() => import('./pages/settings/SettingsPage')) },
   { path: '/activity', Component: p(() => import('./pages/PlaceholderPage')) },
 ];

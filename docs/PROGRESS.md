@@ -104,5 +104,16 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
   - Test by hand: draft with a Staff line → "+ Timesheet" → paste rows → Save and set quantity → Issue → PDF
     page 2 is the annexure. On an issued invoice: Make recurring. POST /api/recurring/run {"today":"2027-01-01"}
     triggers the job immediately.
-- [ ] Phase 9 — Reports
+- [x] Phase 9 — Reports
+  - Built: all nine reports with date presets (This month / Last month / This quarter / This FY / custom),
+    CSV and Excel (exceljs) export: Sales register, GST summary (B2B/B2C/Export by rate and tax mode, credit
+    notes netted), GSTR-1 workbook (b2b, b2cl, b2cs, cdnr, cdnur, exp, hsn, docs — laid out like the offline
+    tool; CA to verify columns), Outstanding & ageing (not due / 0–30 / 31–60 / 61–90 / 90+), Client statement
+    (opening, invoices, credit notes, payments, TDS, write-offs, closing per currency; PDF/CSV/Excel), Payments
+    received, TDS receivable (with FY quarter), Foreign receivables (received, pending, FIRC, days outstanding),
+    Revenue analysis (by month/client/project/service, bar chart + table). Every INR figure is derived from
+    the document's stored total_inr_minor. Dashboard: outstanding by currency, overdue count + INR amount,
+    billed this month (INR equivalent), received this month, overdue list, drafts waiting (incl. recurring),
+    last 10 issued, quick buttons, red failed-email badge, backup warning.
+  - Test by hand: Reports → This FY → each tab → CSV/Excel; Clients → a client → Statement → PDF.
 - [ ] Phase 10 — Hardening

@@ -156,7 +156,7 @@ test('PDF matches the on-screen sheet, flows to page 2, renders ₹ € $', asyn
 
 test('issued invoice is read-only in the UI with Download PDF and a ribbon', async ({ page }) => {
   await login(page);
-  await page.getByRole('link', { name: 'Bills' }).click();
+  await page.getByRole('link', { name: 'Bills', exact: true }).click();
   await page.getByRole('link', { name: /INV\/\d{4}-\d{2}\/0001/ }).click();
   await expect(page.locator('.paper-ribbon')).toHaveText('UNPAID');
   await expect(page.getByRole('combobox', { name: 'Client name' })).toHaveCount(0);
