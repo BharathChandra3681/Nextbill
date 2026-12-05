@@ -25,7 +25,17 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
   - Test by hand: `pnpm test --project shared` (43 tests incl. every acceptance maths case).
   - Decision: non-taxable reimbursement lines are exempt from the "every line has a SAC code" Issue rule,
     because the seeded reimbursement service has no SAC (spec shows "—").
-- [ ] Phase 3 — Masters and settings
+- [x] Phase 3 — Masters and settings
+  - Built: API + screens for Clients (domestic/foreign, GSTIN checksum + state/PAN auto-fill, archive),
+    client page (overview, projects, rate card tabs), Projects with Milestones (amount or % of contract),
+    Services (seeded, SAC validation), Rate cards (role, unit, rate, overtime, cap, validity), Currencies.
+    Settings: Company (profile, logo, signature, invoice defaults), Bank accounts, Numbering (live preview,
+    16-char check), Currencies, Tax (foreign tax mode, default GST, round-off), Invoice look, Security
+    (password, TOTP setup with QR + recovery codes, idle timeout). Lists have URL-kept search, filters,
+    sorting, pagination (50/page) and CSV export (formula-injection safe). Every change is activity-logged.
+  - Test by hand: Clients → New client → type GSTIN 27AAPFU0939F1ZV (state fills in) → add a project and
+    a rate card; Settings → Numbering shows a live preview; CSV buttons download the filtered list.
+  - Open: documents, payments and statement tabs on the client page arrive in Phases 5, 6 and 9.
 - [ ] Phase 4 — Paper editor (drafts)
 - [ ] Phase 5 — Issue, PDF, history
 - [ ] Phase 6 — Payments

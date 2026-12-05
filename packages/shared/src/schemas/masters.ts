@@ -32,6 +32,8 @@ export const clientSchema = z
     addressLine2: optionalText,
     city: optionalText,
     stateCode: optionalText,
+    /** Free-text region for foreign clients; derived from stateCode for Indian clients. */
+    stateName: optionalText,
     postalCode: optionalText,
     countryCode: z
       .string()

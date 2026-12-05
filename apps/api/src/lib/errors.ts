@@ -42,6 +42,7 @@ export function errorHandler(error: FastifyError | Error, req: FastifyRequest, r
   const pgMsg = pgErr.cause?.message ?? pgErr.message;
   if (pgCode === '23514') return reply.status(409).send({ error: pgMsg });
   if (pgCode === '23505') return reply.status(409).send({ error: 'That value already exists' });
+  if (pgCode === '23503') return reply.status(409).send({ error: 'It is still in use by other records' });
   const status = (error as FastifyError).statusCode ?? 500;
   if (status >= 500) req.log.error(error);
   return reply

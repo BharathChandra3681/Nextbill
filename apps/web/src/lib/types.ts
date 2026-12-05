@@ -74,3 +74,90 @@ export type EmailSettings = {
   replyTo: string | null;
   bccSelf: boolean;
 };
+
+export type Client = {
+  id: string;
+  displayName: string;
+  legalName: string | null;
+  kind: 'domestic' | 'foreign';
+  gstin: string | null;
+  pan: string | null;
+  taxId: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  stateCode: string | null;
+  stateName: string | null;
+  postalCode: string | null;
+  countryCode: string;
+  defaultCurrency: string;
+  contactName: string | null;
+  emailTo: string[];
+  emailCc: string[];
+  phone: string | null;
+  paymentTermsDays: number | null;
+  notes: string | null;
+  remindersEnabled: boolean;
+  isActive: boolean;
+};
+
+export type Project = {
+  id: string;
+  clientId: string;
+  clientName?: string;
+  name: string;
+  code: string | null;
+  poNumber: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  status: 'active' | 'closed';
+  currency: string;
+  contractValueMinor: number | null;
+  notes: string | null;
+};
+
+export type Milestone = {
+  id: string;
+  projectId: string;
+  name: string;
+  amountMinor: number | null;
+  percent: string | null;
+  currency: string;
+  status: 'pending' | 'invoiced';
+  invoicedDocumentId: string | null;
+  sortOrder: number;
+};
+
+export type Service = {
+  id: string;
+  name: string;
+  description: string | null;
+  sacCode: string | null;
+  gstRate: string;
+  defaultUnit: 'hour' | 'day' | 'month' | 'fixed' | 'item';
+  defaultRateMinor: number | null;
+  defaultCurrency: string;
+  category: string | null;
+  lineKind: 'service' | 'staff_aug' | 'milestone' | 'reimbursement';
+  isActive: boolean;
+  sortOrder: number;
+};
+
+export type RateCard = {
+  id: string;
+  clientId: string;
+  projectId: string | null;
+  projectName?: string | null;
+  roleName: string;
+  serviceId: string | null;
+  serviceName?: string | null;
+  sacCode?: string | null;
+  gstRate?: string | null;
+  unit: 'hour' | 'day' | 'month';
+  rateMinor: number;
+  currency: string;
+  overtimeRateMinor: number | null;
+  maxUnitsPerPeriod: string | null;
+  validFrom: string | null;
+  validTo: string | null;
+};

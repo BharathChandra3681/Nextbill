@@ -5,6 +5,9 @@ import { setupRoutes } from './setup';
 import { settingsRoutes } from './settings';
 import { fileRoutes } from './files';
 import { emailSettingsRoutes } from './email-settings';
+import { clientRoutes } from './clients';
+import { projectRoutes } from './projects';
+import { serviceRoutes } from './services';
 
 export async function registerRoutes(app: FastifyInstance) {
   await app.register(healthRoutes);
@@ -13,4 +16,7 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(settingsRoutes);
   await app.register(fileRoutes);
   await app.register(emailSettingsRoutes);
+  await app.register(clientRoutes);
+  await app.register(projectRoutes);
+  await app.register(serviceRoutes);
 }

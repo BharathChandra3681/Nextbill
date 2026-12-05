@@ -3,6 +3,7 @@ import { and, asc, eq, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   bankAccountSchema,
+  currencySchema,
   companyDefaultsSchema,
   companyProfileSchema,
   lookSettingsSchema,
@@ -58,9 +59,9 @@ export async function settingsRoutes(app: FastifyInstance) {
   app.put('/api/settings/company/numbering', async (req) => {
     const { formats } = parse(numberingSchema, req.body);
     const current = await getCompany();
-    return saveCompany('Numbering formats updated', {
-      numberFormats: { ...numberFormatsOf(current), ...formats },
-    });
+    const merged = { ...numberFormatsOf(current) };
+    for (const [k, v] of Object.entries(formats)) if (v) merged[k] = v;
+    return saveCompany('Numbering formats updated', { numberFormats: merged });
   });
   app.put('/api/settings/company/session', async (req) => {
     const { sessionIdleHours } = parse(
@@ -76,6 +77,37 @@ export async function settingsRoutes(app: FastifyInstance) {
   });
 
   app.get('/api/currencies', async () => db.select().from(currencies).orderBy(asc(currencies.code)));
+  app.post('/api/currencies', async (req) => {
+    const input = parse(currencySchema, req.body);
+    const [row] = await db.insert(currencies).values(input).returning();
+    await logActivity(db, {
+      entityType: 'settings',
+      entityId: row!.code,
+      action: 'currency_add',
+      summary: `Currency ${row!.code} added`,
+    });
+    return row;
+  });
+  app.put('/api/currencies/:code', async (req) => {
+    const { code } = parse(z.object({ code: z.string().regex(/^[A-Z]{3}$/) }), req.params);
+    const input = parse(currencySchema, req.body);
+    const [before] = await db.select().from(currencies).where(eq(currencies.code, code));
+    if (!before) throw notFound('Currency not found');
+    if (code === 'INR' && !input.isActive) throw new HttpError(400, 'INR cannot be turned off');
+    const [row] = await db
+      .update(currencies)
+      .set({ ...input, code })
+      .where(eq(currencies.code, code))
+      .returning();
+    await logActivity(db, {
+      entityType: 'settings',
+      entityId: code,
+      action: 'currency_update',
+      summary: `Currency ${code} updated`,
+      diff: diffObjects(before, row!),
+    });
+    return row;
+  });
 
   // ── Bank accounts ──
   app.get('/api/bank-accounts', async () =>

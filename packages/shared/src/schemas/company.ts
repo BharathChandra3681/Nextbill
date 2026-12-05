@@ -74,9 +74,10 @@ export const lookSettingsSchema = z.object({
 
 export const numberingSchema = z.object({
   formats: z
-    .record(z.enum(Object.keys(NUMBER_FORMAT_DEFAULTS) as [string, ...string[]]), z.string().trim())
+    .partialRecord(z.enum(Object.keys(NUMBER_FORMAT_DEFAULTS) as [string, ...string[]]), z.string().trim())
     .superRefine((formats, ctx) => {
       for (const [key, fmt] of Object.entries(formats)) {
+        if (fmt === undefined) continue;
         const err = validateNumberFormat(fmt);
         if (err) ctx.addIssue({ code: 'custom', path: [key], message: err });
       }
