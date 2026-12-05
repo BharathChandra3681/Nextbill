@@ -8,6 +8,8 @@ import { emailSettingsRoutes } from './email-settings';
 import { clientRoutes } from './clients';
 import { projectRoutes } from './projects';
 import { serviceRoutes } from './services';
+import { documentRoutes } from './documents';
+import { editorRoutes } from './editor';
 
 export async function registerRoutes(app: FastifyInstance) {
   await app.register(healthRoutes);
@@ -19,4 +21,6 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(clientRoutes);
   await app.register(projectRoutes);
   await app.register(serviceRoutes);
+  await app.register(documentRoutes);
+  await app.register(editorRoutes);
 }

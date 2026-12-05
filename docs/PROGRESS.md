@@ -36,7 +36,23 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
   - Test by hand: Clients → New client → type GSTIN 27AAPFU0939F1ZV (state fills in) → add a project and
     a rate card; Settings → Numbering shows a live preview; CSV buttons download the filtered list.
   - Open: documents, payments and statement tabs on the client page arrive in Phases 5, 6 and 9.
-- [ ] Phase 4 — Paper editor (drafts)
+- [x] Phase 4 — Paper editor (drafts)
+  - Built: InvoicePaper — ONE component for edit and print. A4 sheet in mm; letterhead (with "Edit in
+    Settings"), title + "Export of Services", Bill To autocomplete with inline "+ Add as new client"
+    popover, details (number "Assigned on issue", dates, PO, project, period, place of supply, currency,
+    exchange rate + source), line grid (# · Description · SAC · Qty/Hrs · Unit · Rate · Amount) with line
+    autocomplete from services + client rate-card roles + project milestones, line-kind chip with inline
+    staff/milestone/reimbursement fields, tax summary by SAC+rate, totals (discount before tax, round-off,
+    INR equivalent, export IGST in INR), amount in words, bank details with UPI QR, notes/terms, signature,
+    footer "Page X of Y", DRAFT/CANCELLED watermark, screen-only status ribbon. Pagination measures blocks
+    and repeats the table header; the editor shows the same page breaks as continuous guides.
+    Editor: always-present empty next row, Tab description → qty → rate, Enter → next row, Shift+Enter →
+    detail line, drag reorder, hover ×, live totals from packages/shared (server recomputes identically),
+    soft red underlines + Issue checklist ("N things to fix"), autosave 1.5 s after typing / on blur /
+    keepalive on tab close, Saved indicator, undo/redo, zoom Fit/75/100/125, shortcuts. All doc types as drafts.
+  - Test by hand: + New invoice → type a client name, Enter → Tab → type "IT consulting", Enter → Tab qty →
+    Tab rate → Enter … watch totals/words update; reload the page — the draft is still there.
+  - Notes: e2e tests use their own database (billing_e2e). Vite pre-bundles all deps (no mid-session reloads).
 - [ ] Phase 5 — Issue, PDF, history
 - [ ] Phase 6 — Payments
 - [ ] Phase 7 — Email

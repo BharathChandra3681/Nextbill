@@ -1,0 +1,556 @@
+/*
+ * InvoicePaper — one stylesheet for the editor and the PDF.
+ * The sheet is sized in real units (A4, 12 mm padding). Inputs (edit) and spans (print)
+ * share identical font metrics so both modes lay out the same.
+ */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+.paper-root {
+  --accent: #1e3a8a;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #d1d5db;
+  --soft: #f3f4f6;
+  font-family: 'Inter', 'Noto Sans', sans-serif;
+  font-size: 9pt;
+  line-height: 1.35;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.paper-sheet {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  padding: 12mm 12mm 0 12mm;
+  background: white;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.paper-root.mode-print .paper-sheet {
+  break-after: page;
+}
+.paper-root.mode-print .paper-sheet:last-child {
+  break-after: auto;
+}
+.paper-root.mode-edit .paper-sheet {
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.1),
+    0 8px 24px rgb(0 0 0 / 0.06);
+}
+.paper-flow {
+  position: relative;
+  width: 210mm;
+  padding: 12mm 12mm 0 12mm;
+  background: white;
+  box-sizing: border-box;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.1),
+    0 8px 24px rgb(0 0 0 / 0.06);
+}
+.paper-content {
+  height: calc(297mm - 12mm - 12mm);
+}
+.paper-capacity {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  height: calc(297mm - 12mm - 12mm - 9mm);
+  width: 1px;
+  top: 0;
+  left: 0;
+}
+
+/* Page break between pages in the editor's continuous flow */
+.paper-break {
+  margin: 0 -12mm;
+}
+.paper-break-gap {
+  height: 8mm;
+  background: #e2e8f0;
+  position: relative;
+}
+.paper-break-gap span {
+  position: absolute;
+  right: 3mm;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 7pt;
+  color: #64748b;
+}
+.paper-break-top {
+  height: 12mm;
+}
+
+/* Footer, inside the bottom 12 mm of each page */
+.paper-footer {
+  height: 9mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 0;
+  font-size: 7pt;
+  color: var(--muted);
+  border-top: 0.2mm solid var(--line);
+  padding-top: 1.5mm;
+  box-sizing: border-box;
+}
+.paper-footer-wrap {
+  margin: 0 0 12mm 0;
+}
+.paper-sheet .paper-footer-abs {
+  position: absolute;
+  left: 12mm;
+  right: 12mm;
+  bottom: 12mm;
+}
+
+/* Watermarks */
+.paper-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+.paper-watermark span {
+  transform: rotate(-30deg);
+  font-size: 96pt;
+  font-weight: 700;
+  letter-spacing: 6mm;
+  color: rgb(17 24 39 / 0.06);
+}
+.paper-watermark.cancelled span {
+  color: rgb(220 38 38 / 0.18);
+  border: 3mm solid rgb(220 38 38 / 0.18);
+  padding: 2mm 8mm;
+  font-size: 72pt;
+}
+
+/* Letterhead */
+.paper-letterhead {
+  display: flex;
+  gap: 5mm;
+  align-items: flex-start;
+  padding-bottom: 3mm;
+  border-bottom: 0.6mm solid var(--accent);
+}
+.paper-logo-small {
+  max-height: 14mm;
+  max-width: 40mm;
+}
+.paper-logo-medium {
+  max-height: 20mm;
+  max-width: 55mm;
+}
+.paper-logo-large {
+  max-height: 28mm;
+  max-width: 70mm;
+}
+.paper-company-name {
+  font-size: 14pt;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.paper-company-lines {
+  color: #374151;
+  font-size: 8pt;
+}
+
+.paper-title {
+  text-align: center;
+  margin: 4mm 0 3mm;
+}
+.paper-title h1 {
+  font-size: 15pt;
+  font-weight: 700;
+  letter-spacing: 0.6mm;
+  margin: 0;
+  color: var(--ink);
+}
+.paper-title .subtitle {
+  font-size: 8.5pt;
+  color: var(--muted);
+  margin-top: 0.5mm;
+}
+
+.paper-parties {
+  display: grid;
+  grid-template-columns: 1fr 78mm;
+  gap: 6mm;
+  margin-bottom: 4mm;
+}
+.paper-label {
+  font-size: 7pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3mm;
+  color: var(--muted);
+  margin-bottom: 1mm;
+}
+.paper-billto-name {
+  font-size: 10.5pt;
+  font-weight: 600;
+}
+.paper-details {
+  display: grid;
+  grid-template-columns: 27mm 1fr;
+  column-gap: 2mm;
+  row-gap: 0.6mm;
+  align-items: baseline;
+}
+.paper-details dt {
+  color: var(--muted);
+}
+.paper-details dd {
+  margin: 0;
+  font-weight: 500;
+  min-width: 0;
+}
+
+/* Line items: a grid so rows can split across pages with a repeated header */
+.paper-row {
+  display: grid;
+  grid-template-columns: var(--paper-cols);
+  column-gap: 2mm;
+  padding: 1.6mm 1.5mm;
+  border-bottom: 0.2mm solid var(--line);
+  position: relative;
+  align-items: start;
+}
+.paper-thead {
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  font-size: 7.5pt;
+  border-bottom: 0;
+  padding-top: 1.6mm;
+  padding-bottom: 1.6mm;
+}
+.paper-num {
+  text-align: right;
+}
+.paper-row .muted {
+  color: var(--muted);
+}
+.paper-line-title {
+  font-weight: 600;
+}
+.paper-line-sub {
+  color: #4b5563;
+  font-size: 8pt;
+}
+.paper-calc {
+  color: #374151;
+}
+
+/* Summary: tax summary (left) and totals (right) */
+.paper-summary {
+  display: grid;
+  grid-template-columns: 1fr 74mm;
+  gap: 6mm;
+  margin-top: 3mm;
+  align-items: start;
+}
+.paper-taxsum {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.5pt;
+}
+.paper-taxsum th,
+.paper-taxsum td {
+  border: 0.2mm solid var(--line);
+  padding: 0.8mm 1.2mm;
+  text-align: right;
+}
+.paper-taxsum th {
+  background: var(--soft);
+  font-weight: 600;
+}
+.paper-taxsum td:first-child,
+.paper-taxsum th:first-child {
+  text-align: left;
+}
+.paper-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 0.8mm;
+  column-gap: 3mm;
+}
+.paper-totals dt {
+  color: #374151;
+}
+.paper-totals dd {
+  margin: 0;
+  text-align: right;
+}
+.paper-totals .grand {
+  font-size: 11pt;
+  font-weight: 700;
+  color: var(--accent);
+  border-top: 0.4mm solid var(--accent);
+  padding-top: 1mm;
+  margin-top: 0.6mm;
+}
+.paper-totals .inr {
+  color: var(--muted);
+  font-size: 8pt;
+}
+
+.paper-words {
+  margin-top: 3mm;
+  padding: 2mm 2.5mm;
+  background: var(--soft);
+  border-radius: 1mm;
+}
+.paper-words b {
+  font-weight: 600;
+}
+
+.paper-bank {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6mm;
+  margin-top: 4mm;
+}
+.paper-bank-grid {
+  display: grid;
+  grid-template-columns: 22mm 1fr;
+  column-gap: 2mm;
+  row-gap: 0.4mm;
+}
+.paper-bank-grid dt {
+  color: var(--muted);
+}
+.paper-bank-grid dd {
+  margin: 0;
+}
+.paper-upi {
+  display: flex;
+  gap: 3mm;
+  align-items: center;
+  margin-top: 2mm;
+}
+.paper-upi svg {
+  width: 22mm;
+  height: 22mm;
+}
+.paper-notes {
+  white-space: pre-wrap;
+  color: #374151;
+  font-size: 8pt;
+}
+
+.paper-sign {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6mm;
+}
+.paper-sign > div {
+  width: 60mm;
+  text-align: center;
+}
+.paper-sign img {
+  max-height: 16mm;
+  max-width: 50mm;
+  margin: 1mm auto;
+}
+.paper-sign .space {
+  height: 16mm;
+}
+
+/* Fields: identical metrics in edit (input) and print (span) */
+.pf {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  display: block;
+  box-sizing: border-box;
+  min-height: 1lh;
+  border-radius: 0.5mm;
+}
+span.pf,
+div.pf {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+textarea.pf {
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+select.pf {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.pf.inline {
+  display: inline-block;
+  width: auto;
+}
+.mode-edit .pf:not(:disabled):not([readonly]):hover {
+  background-image: linear-gradient(to right, #94a3b8 40%, transparent 0%);
+  background-position: bottom;
+  background-size: 1.2mm 0.25mm;
+  background-repeat: repeat-x;
+}
+.mode-edit .pf:not(:disabled):not([readonly]):focus {
+  background-color: #fef9c3;
+  box-shadow: 0 0 0 0.6mm #fef9c3;
+}
+.pf::placeholder {
+  color: #9ca3af;
+  opacity: 1;
+}
+.pf[data-problem] {
+  text-decoration: underline wavy #ef4444;
+  text-underline-offset: 0.6mm;
+  box-shadow: inset 0 -0.3mm 0 #fca5a5;
+}
+.pf.num {
+  text-align: right;
+}
+input.pf[type='date'] {
+  width: 26mm;
+}
+input.pf[type='date']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Edit-only chrome (never printed, positioned outside the flow) */
+.paper-row-tools {
+  position: absolute;
+  top: 1mm;
+  display: none;
+  gap: 1mm;
+  align-items: center;
+}
+.paper-row:hover .paper-row-tools,
+.paper-row:focus-within .paper-row-tools {
+  display: flex;
+}
+.paper-row-tools.left {
+  right: 100%;
+  margin-right: 1mm;
+}
+.paper-row-tools.right {
+  left: 100%;
+  margin-left: 1mm;
+}
+.paper-chip {
+  font-size: 6.5pt;
+  padding: 0.3mm 1.5mm;
+  border-radius: 99px;
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.paper-icon-btn {
+  border: 0;
+  background: white;
+  border-radius: 1mm;
+  padding: 0.6mm;
+  color: #64748b;
+  cursor: pointer;
+  box-shadow: 0 0 0 0.2mm #cbd5e1;
+  display: flex;
+}
+.paper-icon-btn:hover {
+  color: #dc2626;
+}
+.paper-handle {
+  cursor: grab;
+  color: #94a3b8;
+  display: flex;
+}
+.paper-kind-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 3mm;
+  align-items: baseline;
+  font-size: 8pt;
+  color: #4b5563;
+}
+.paper-kind-fields label {
+  display: inline-flex;
+  gap: 1mm;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.paper-kind-fields .pf {
+  border-bottom: 0.2mm dotted #cbd5e1;
+}
+.paper-hint {
+  font-size: 7pt;
+  color: #b45309;
+}
+
+.paper-ribbon {
+  position: absolute;
+  top: 7mm;
+  right: -14mm;
+  transform: rotate(45deg);
+  width: 60mm;
+  text-align: center;
+  font-weight: 700;
+  font-size: 9pt;
+  letter-spacing: 0.5mm;
+  padding: 1mm 0;
+  color: white;
+  z-index: 5;
+}
+.paper-ribbon.paid {
+  background: #059669;
+}
+.paper-ribbon.partial {
+  background: #d97706;
+}
+.paper-ribbon.overdue {
+  background: #dc2626;
+}
+.paper-ribbon.unpaid {
+  background: #64748b;
+}
+.paper-ribbon.cancelled {
+  background: #991b1b;
+}
+
+.paper-clickable {
+  cursor: pointer;
+}
+.paper-clickable:hover {
+  outline: 0.3mm dashed #a5b4fc;
+  outline-offset: 1mm;
+}
+
+.paper-annex-title {
+  font-size: 12pt;
+  font-weight: 700;
+  margin-bottom: 1mm;
+}
+
+.paper-kind-fields.optional {
+  display: none;
+}
+.paper-row:hover .paper-kind-fields.optional,
+.paper-row:focus-within .paper-kind-fields.optional {
+  display: flex;
+}

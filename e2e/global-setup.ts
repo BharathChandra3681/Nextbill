@@ -9,8 +9,8 @@ export default async function globalSetup() {
   } catch {
     /* defaults */
   }
-  const url = process.env.TEST_DATABASE_URL ?? 'postgres://billing:billing@127.0.0.1:5432/billing_test';
-  if (!/test/.test(url)) throw new Error('TEST_DATABASE_URL must point at a test database');
+  const url = process.env.E2E_DATABASE_URL ?? 'postgres://billing:billing@127.0.0.1:5432/billing_e2e';
+  if (!/e2e|test/.test(url)) throw new Error('E2E_DATABASE_URL must point at a disposable database');
   const client = new pg.Client({ connectionString: url });
   await client.connect();
   await client.query(

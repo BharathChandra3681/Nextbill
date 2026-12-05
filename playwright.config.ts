@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
  * End-to-end tests. They start the API (against the test database) and the Vite dev server.
  * Run: pnpm test:e2e
  */
-const TEST_DB = process.env.TEST_DATABASE_URL ?? 'postgres://billing:billing@127.0.0.1:5432/billing_test';
+const TEST_DB = process.env.E2E_DATABASE_URL ?? 'postgres://billing:billing@127.0.0.1:5432/billing_e2e';
 const E2E_STORAGE = '.e2e-storage';
 
 export default defineConfig({
