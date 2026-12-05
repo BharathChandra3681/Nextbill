@@ -161,3 +161,41 @@ export type RateCard = {
   validFrom: string | null;
   validTo: string | null;
 };
+
+export type PaymentRecord = {
+  id: string;
+  clientId: string;
+  clientName?: string;
+  receiptNumber: string | null;
+  receivedDate: string;
+  currency: string;
+  amountMinor: number;
+  inrCreditedMinor: number | null;
+  bankChargesMinor: number;
+  mode: 'bank_transfer' | 'wire' | 'upi' | 'cash' | 'cheque' | 'other';
+  reference: string | null;
+  fircRef: string | null;
+  bankAccountId: string | null;
+  isAdvance: boolean;
+  notes: string | null;
+  pdfPath: string | null;
+};
+
+export type PaymentDetail = {
+  payment: PaymentRecord;
+  clientName: string;
+  realisedRate: string | null;
+  unappliedMinor: number;
+  allocations: Array<{
+    id: string;
+    documentId: string;
+    amountMinor: number;
+    tdsMinor: number;
+    fxGainLossInrMinor: number;
+    isAdvanceApplication: boolean;
+    number: string | null;
+    issueDate: string | null;
+    totalMinor: number;
+    exchangeRate: string | null;
+  }>;
+};

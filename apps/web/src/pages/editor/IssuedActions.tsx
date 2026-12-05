@@ -1,12 +1,12 @@
 import { useEffect, useState, type MutableRefObject } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Copy, Download, FileMinus2, FileOutput, Printer, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatMoney } from '@billing/shared';
+import { formatMoney, PAYMENT_MODE_LABELS, type PaymentMode } from '@billing/shared';
 import { api } from '@/lib/api';
 import { errorText } from '@/lib/form';
-import { downloadBlob, fmtDateTime } from '@/lib/utils';
+import { downloadBlob, fmtDate, fmtDateTime } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Field, Textarea } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
@@ -78,6 +78,49 @@ export function IssuedActions({
     }
   };
   const pdf = () => run('pdf', () => downloadPdf(id));
+  const pays = useQuery({
+    queryKey: ['document-payments', id],
+    queryFn: () =>
+      api.get<
+        Array<{
+          id: string;
+          paymentId: string;
+          receiptNumber: string;
+          receivedDate: string;
+          mode: PaymentMode;
+          amountMinor: number;
+          tdsMinor: number;
+        }>
+      >(`/api/documents/${id}/payments`),
+    enabled: isInvoice,
+  });
+  const fixedLimit: Record<string, number> = { INR: 50000, USD: 1000, EUR: 1000 };
+  const writeOffLimit = Math.max(
+    Math.floor(view.document.totalMinor / 100),
+    fixedLimit[view.currency.code] ?? 1000,
+  );
+  const canWriteOff =
+    issued &&
+    isInvoice &&
+    (view.outstandingMinor ?? 0) > 0 &&
+    (view.outstandingMinor ?? 0) <= writeOffLimit &&
+    (pays.data?.length ?? 0) > 0;
+  const writeOff = () =>
+    run('writeoff', async () => {
+      if (
+        !confirm(
+          `Write off the remaining ${formatMoney(view.outstandingMinor ?? 0, cur)} and mark the invoice paid?`,
+        )
+      )
+        return;
+      const r = await api.post<DocumentViewResponse>(`/api/documents/${id}/write-off`, {
+        reason: 'Small difference',
+      });
+      qc.setQueryData(['document', id], r);
+      await qc.invalidateQueries({ queryKey: ['documents'] });
+      toast.success('Difference written off');
+      onReload();
+    });
   useEffect(() => {
     pdfRef.current = () => void pdf();
   });
@@ -133,6 +176,31 @@ export function IssuedActions({
           </div>
         )}
       </div>
+      {isInvoice && (pays.data?.length ?? 0) > 0 && (
+        <div className="space-y-1 rounded-md border border-slate-200 p-2.5 text-xs lg:w-full">
+          <div className="font-medium text-slate-700">Payments</div>
+          {pays.data!.map((pm) => (
+            <Link
+              key={pm.id}
+              to={`/payments/${pm.paymentId}`}
+              className="flex justify-between gap-2 hover:underline"
+            >
+              <span>
+                {pm.receiptNumber} · {fmtDate(pm.receivedDate)} · {PAYMENT_MODE_LABELS[pm.mode]}
+              </span>
+              <span className="tabular-nums">
+                {formatMoney(pm.amountMinor, cur)}
+                {pm.tdsMinor ? ` + TDS ${formatMoney(pm.tdsMinor, cur)}` : ''}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+      {canWriteOff && (
+        <Button variant="outline" onClick={writeOff} disabled={busy !== null}>
+          Write off difference
+        </Button>
+      )}
       <Button onClick={pdf} disabled={busy === 'pdf'} title="Ctrl+P">
         <Download /> {busy === 'pdf' ? 'Preparing…' : 'Download PDF'}
       </Button>

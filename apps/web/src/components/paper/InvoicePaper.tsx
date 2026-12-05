@@ -27,6 +27,7 @@ import {
 import { LineRow, TableHead } from './LineRow';
 import { isBlank } from './convert';
 import type { PaperContext, PaperDoc } from './types';
+import { ReceiptHead, ReceiptParties, ReceiptRow, ReceiptSummary, type ReceiptData } from './receipt';
 
 export type InvoicePaperProps = {
   /** "edit": on-screen sheet (editable when `edit` is given and the document is a draft). "print": the PDF. */
@@ -42,6 +43,8 @@ export type InvoicePaperProps = {
   extraPages?: (total: number, first: number) => ReactNode;
   extraPageCount?: number;
   zoom?: number;
+  /** Render a payment receipt with the same letterhead, pagination and footer. */
+  receipt?: ReceiptData | null;
 };
 
 type Layout = { cap: number; thead: number; h: Record<string, number> };
@@ -93,12 +96,18 @@ export function InvoicePaper({
   extraPages,
   extraPageCount = 0,
   zoom = 1,
+  receipt = null,
 }: InvoicePaperProps) {
   const editable = mode === 'edit' && Boolean(edit) && doc.status === 'draft';
   const showSac = ctx.company.showSacColumn;
   const lines = editable ? doc.lines : doc.lines.filter((l) => !isBlank(l));
   const lineKeys = new Set(lines.map((l) => l.key));
-  const order = ['head', ...lines.map((l) => l.key), 'summary', 'words', 'bank', 'notes', 'sign'];
+  const receiptRows = receipt ? receipt.allocations.map((a) => `ra:${a.id}`) : [];
+  const order = receipt
+    ? ['head', ...receiptRows, 'summary', 'words', 'sign']
+    : ['head', ...lines.map((l) => l.key), 'summary', 'words', 'bank', 'notes', 'sign'];
+  const isRowId = (id: string) => lineKeys.has(id) || id.startsWith('ra:');
+  const showTds = Boolean(receipt?.allocations.some((a) => a.tdsMinor > 0));
 
   // ── Measurement (ResizeObserver → heights → pagination) ──
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -158,7 +167,7 @@ export function InvoicePaper({
 
   useEffect(() => () => observer.current?.disconnect(), []);
 
-  const { pages, used, headFirst } = paginate(order, layout, (id) => lineKeys.has(id));
+  const { pages, used, headFirst } = paginate(order, layout, isRowId);
   const totalPages = pages.length + extraPageCount;
   const pageOf = new Map<string, number>();
   pages.forEach((ids, i) => ids.forEach((id) => pageOf.set(id, i)));
@@ -197,11 +206,28 @@ export function InvoicePaper({
         return (
           <div key="head" ref={register('head')} className="pb" style={{ display: 'flow-root' }}>
             <Letterhead ctx={ctx} />
-            <Title doc={doc} ctx={ctx} />
-            <Parties doc={doc} ctx={ctx} />
+            {receipt ? (
+              <>
+                <div className="paper-title">
+                  <h1>PAYMENT RECEIPT</h1>
+                </div>
+                <ReceiptParties r={receipt} />
+              </>
+            ) : (
+              <>
+                <Title doc={doc} ctx={ctx} />
+                <Parties doc={doc} ctx={ctx} />
+              </>
+            )}
           </div>
         );
       case 'summary':
+        if (receipt)
+          return (
+            <div key="summary" ref={register('summary')} style={{ display: 'flow-root' }}>
+              <ReceiptSummary r={receipt} />
+            </div>
+          );
         return (
           <div key="summary" ref={register('summary')} style={{ display: 'flow-root' }}>
             <Summary doc={doc} ctx={ctx} currency={ctx.currency} />
@@ -232,6 +258,10 @@ export function InvoicePaper({
           </div>
         );
       default: {
+        if (receipt && id.startsWith('ra:')) {
+          const i = receipt.allocations.findIndex((a) => `ra:${a.id}` === id);
+          return <ReceiptRow key={id} r={receipt} i={i} showTds={showTds} measureRef={register(id)} />;
+        }
         const idx = lines.findIndex((l) => l.key === id);
         const line = lines[idx]!;
         return (
@@ -252,7 +282,16 @@ export function InvoicePaper({
 
   const withHead = (id: string, pageIndex: number): ReactNode[] =>
     headFirst.has(id)
-      ? [<TableHead key={`thead-${pageIndex}`} showSac={showSac} measureRef={theadRef} />, block(id)]
+      ? [
+          receipt ? (
+            <div key={`thead-${pageIndex}`} ref={theadRef}>
+              <ReceiptHead showTds={showTds} />
+            </div>
+          ) : (
+            <TableHead key={`thead-${pageIndex}`} showSac={showSac} measureRef={theadRef} />
+          ),
+          block(id),
+        ]
       : [block(id)];
 
   const fillerMm = (pi: number) =>

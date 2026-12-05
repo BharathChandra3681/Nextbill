@@ -67,7 +67,19 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
     snapshot survives client edit; e2e screenshot-vs-PDF comparison (≈0.02 % pixels differ, limit 1 %),
     40-line invoice → "Page 2 of 2" with repeated header, ₹ € $ in PDFs.
   - Test by hand: open a draft → Issue → confirm → Download PDF; Bills → filters; Cancel / Credit note.
-- [ ] Phase 6 — Payments
+- [x] Phase 6 — Payments
+  - Built: record form (client → open invoices in that currency → allocate amount + TDS per invoice,
+    auto-allocate oldest first, unallocated warning), foreign fields (bank charges, INR credited, live
+    realised rate and FX gain/loss per invoice, FIRC/e-BRC), advances (numbered receipt, unapplied balance,
+    "Apply advance" later → allocation + advance_applied_minor), edit/delete with status recalculation,
+    write-off of small differences (≤ 1 % or ₹500/$10/€10, logged), numbered receipts RC/{FY}/{SEQ} with a
+    receipt PDF rendered by InvoicePaper (receipt variant), payment_status (paid/partial/unpaid) derived from
+    outstanding = total − allocations − TDS − issued credit notes − write-offs; overdue computed in SQL.
+    Payments shown on the invoice page and on the client page (Documents and Payments tabs).
+  - Test by hand: open an issued invoice → Record payment → enter amount + TDS → Save → invoice shows PAID;
+    Payments → a receipt → Receipt PDF. For USD: enter bank charges and INR credited to see the FX gain.
+  - Tests cover all four payment acceptance items (TDS → paid; one payment → 3 invoices; $7,560 FX formula
+    = ₹1,644.35 gain; advance then apply).
 - [ ] Phase 7 — Email
 - [ ] Phase 8 — Staff augmentation extras and recurring
 - [ ] Phase 9 — Reports

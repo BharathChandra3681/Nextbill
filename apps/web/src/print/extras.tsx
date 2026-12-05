@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
+import { ReceiptPrint, type ReceiptPrintData } from './ReceiptPrint';
 
-/** Other printable kinds (receipts, statements) register a renderer here in later phases. */
+const ready = () => (window.__PAPER_READY__ = true);
+
+/** Printable kinds other than documents. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const printExtras: Record<string, (data: any) => ReactNode> = {};
+export const printExtras: Record<string, (data: any) => ReactNode> = {
+  receipts: (data: ReceiptPrintData) => <ReceiptPrint data={data} onReady={ready} />,
+};
