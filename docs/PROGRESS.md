@@ -128,3 +128,39 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
     Simple mode under 768 px (Client → Details → Lines → Notes, "View paper" toggle) editing the same draft.
   - Test by hand: open the app at phone width; Settings → Backup → Run backup now; `pnpm restore` into a new
     empty database (see README); Activity shows every action.
+
+## Acceptance checklist (run 05 Dec 2026)
+
+Automated: `pnpm test` (125 unit/API tests) and `pnpm test:e2e` (14 browser tests) all pass.
+
+| Item | Result | How verified |
+| --- | --- | --- |
+| KA → KA ₹1,00,000 @18 %: CGST 9,000 + SGST 9,000, ₹1,18,000, words | PASS | shared totals/words tests, API draft test |
+| KA → MH: IGST ₹18,000 | PASS | shared + API tests |
+| US 168 h × $45, foreign tax none: $7,560.00, no tax, "Export of Services", INR stored | PASS | shared, API, PDF text (e2e) |
+| Same with foreign tax mode IGST: IGST in USD and INR | PASS | e2e acceptance test (PDF shows $1,360.80 and ₹1,14,307.20) |
+| ₹10,001.50 → ₹10,002, "Round off +0.50"; USD keeps cents | PASS | shared totals tests |
+| Document discount applied before tax | PASS | shared totals test |
+| Concurrent issue → consecutive numbers, no duplicates | PASS | API test (4 parallel issues) |
+| First invoice dated 1 April → INV/<new FY>/0001 | PASS | API test |
+| Issued invoice unchangeable via UI, API and direct SQL UPDATE | PASS | e2e (read-only view), API 409, trigger tests |
+| Editing a client after issue doesn't change the old invoice/PDF | PASS | API test (snapshot); PDF stored with SHA-256 |
+| PDF matches the on-screen sheet; ₹ € $ render | PASS | e2e screenshot-vs-PDF (≈0.02 % pixels differ), PDF text |
+| 40-line invoice → page 2, header repeated, "Page 2 of 2" | PASS | e2e PDF test |
+| Quotation → invoice draft with the same lines | PASS | API test |
+| Credit note reduces outstanding; cancel blocked once a payment exists | PASS | API tests |
+| ₹1,18,000: ₹1,08,000 + TDS ₹10,000 → Paid | PASS | API + e2e |
+| One payment settles three invoices (partial + full) | PASS | API test |
+| $7,560 at 84 → $7,540 credited as ₹6,35,000 after $20 → realised rate / FX per formula | PASS | API test (₹1,644.35 gain) |
+| Advance recorded first, applied to a later invoice | PASS | API test |
+| Keyboard-only invoice (existing client, 3 lines) under 60 s | PASS | e2e (≈6 s) |
+| New client added inside the editor | PASS | e2e |
+| Autosave survives closing the tab mid-edit | PASS | e2e (page closed inside the debounce; keepalive save) |
+| Simple mode on a 390 px phone | PASS | e2e (no horizontal overflow, invoice made) |
+| File mode: "Email" writes .eml with PDF + placeholders filled | PASS | e2e + API tests |
+| SMTP mode: test email arrives from the GoDaddy mailbox | NOT RUN | needs the real mailbox password and EMAIL_MODE=smtp |
+| Reminder sent exactly once for 1 day overdue; never when client opted out | PASS | API test |
+| Recurring schedule creates a draft (not issued) with last month's period | PASS | API + e2e |
+| 5 wrong passwords lock for 15 minutes; TOTP required when 2FA on | PASS | API tests |
+| `pnpm backup` then `pnpm restore` into an empty DB brings back every document and PDF | PASS | CLI run on e2e data: 11 docs, 1 payment, 8 PDFs byte-identical; also an API test |
+| Server not reachable from another machine (127.0.0.1) | PASS | listening on 127.0.0.1:3000 only; LAN address refused |
