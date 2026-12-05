@@ -171,3 +171,6 @@ Automated: `pnpm test` (125 unit/API tests) and `pnpm test:e2e` (14 browser test
   bank-related is printed unless an account is chosen on that document, Issue no longer requires one, the setup
   wizard's bank step can be skipped, and the default email templates no longer include {{bank_details}}.
 - Company CIN added (migration 0002) and printed on the letterhead next to GSTIN/PAN (Companies Act s.12).
+- The company profile is built in (apps/api/src/company-profile.ts + apps/api/assets/company-logo.png) and
+  loaded by the seed; first run only creates the login. GSTIN is still empty and the PAN is a placeholder
+  (AAACZ0000Z) — update both in Settings → Company before issuing real invoices.

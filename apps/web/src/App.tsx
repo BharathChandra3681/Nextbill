@@ -28,9 +28,10 @@ export function App() {
   }
 
   if (me.isLoading || !me.data) return <Loading />;
-  const { user, needsUser, setupComplete } = me.data;
+  const { user, needsUser } = me.data;
 
-  if (needsUser || (user && !setupComplete)) {
+  // The company profile is built in; first run only creates the login.
+  if (needsUser) {
     return (
       <Routes>
         <Route path="/setup" element={<SetupWizard />} />

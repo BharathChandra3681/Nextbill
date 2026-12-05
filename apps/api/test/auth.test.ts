@@ -34,7 +34,7 @@ describe('health and setup', () => {
     expect(r.statusCode).toBe(200);
     const me = (await c.get('/api/auth/me')).json();
     expect(me.user.email).toBe(TEST_EMAIL);
-    expect(me.setupComplete).toBe(false);
+    expect(me.setupComplete).toBe(true); // the company profile is built in
     const again = await new TestClient(app).post('/api/setup/user', {
       email: 'x@example.com',
       password: TEST_PASSWORD,

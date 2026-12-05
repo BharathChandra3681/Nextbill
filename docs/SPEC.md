@@ -387,12 +387,7 @@ The app has a left sidebar (Dashboard, Bills, Clients, Projects, Payments, Servi
 
 ### First-run setup
 
-On first start with an empty database, a 4-step wizard runs before anything else:
-
-1. Create login (email + password).
-2. Company profile (name, GSTIN, state, address, logo).
-3. Bank account(s). This step can be skipped; bank details are optional.
-4. Email settings. This step can be skipped.
+The company profile (Ziensys IT Solution Private Limited, CIN, registered office in Telangana, logo) is built into the app and loaded on first start (`apps/api/src/company-profile.ts`). On first start with no user, the app only asks to create the login (email + password). Bank accounts and email settings are optional and set later in Settings.
 
 It then lands on the Dashboard with the seed services loaded.
 

@@ -1,6 +1,15 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from './client';
-import { currencies, emailSettings, emailTemplates, reminderSettings, services } from './schema';
+import {
+  companySettings,
+  currencies,
+  emailSettings,
+  emailTemplates,
+  reminderSettings,
+  services,
+} from './schema';
+import { COMPANY_PROFILE, installCompanyLogo } from '../company-profile';
+import { env } from '../env';
 
 export const SEED_CURRENCIES = [
   {
@@ -136,6 +145,17 @@ export const SEED_TEMPLATES: Array<{
 /** Idempotent: safe to run on every start. */
 export async function seed(db: Db) {
   await db.insert(currencies).values(SEED_CURRENCIES).onConflictDoNothing();
+  // The company profile is built in: the setup wizard only creates the login.
+  const [{ c }] = (await db.select({ c: sql<number>`count(*)::int` }).from(companySettings)) as [
+    { c: number },
+  ];
+  if (c === 0) {
+    const logoPath = await installCompanyLogo(env.STORAGE_DIR);
+    await db
+      .insert(companySettings)
+      .values({ ...COMPANY_PROFILE, logoPath, setupCompletedAt: new Date() })
+      .onConflictDoNothing();
+  }
   const [{ n }] = (await db.select({ n: sql<number>`count(*)::int` }).from(services)) as [{ n: number }];
   if (n === 0) {
     await db.insert(services).values(SEED_SERVICES.map((s, i) => ({ ...s, sortOrder: (i + 1) * 10 })));
