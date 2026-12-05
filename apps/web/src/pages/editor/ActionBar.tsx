@@ -35,6 +35,7 @@ export function ActionBar({
   issueRef,
   pdfRef,
   onFocusProblem,
+  onReload,
 }: {
   doc: PaperDoc;
   view: DocumentViewResponse | null;
@@ -50,6 +51,7 @@ export function ActionBar({
   issueRef: MutableRefObject<() => void>;
   pdfRef: MutableRefObject<() => void>;
   onFocusProblem: (field: string) => void;
+  onReload: () => void;
 }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -78,7 +80,7 @@ export function ActionBar({
       await qc.invalidateQueries({ queryKey: ['dashboard'] });
       toast.success(`Issued ${r.document.number}`);
       setConfirmOpen(false);
-      navigate(`/documents/${doc.id}?issued=${Date.now()}`, { replace: true });
+      onReload();
     } catch (err) {
       toast.error(errorText(err));
     } finally {
@@ -191,7 +193,7 @@ export function ActionBar({
             </div>
           </>
         ) : (
-          view && <IssuedActions doc={doc} view={view} pdfRef={pdfRef} />
+          view && <IssuedActions doc={doc} view={view} pdfRef={pdfRef} onReload={onReload} />
         )}
         <div className="flex items-center gap-1 lg:mt-2">
           <span className="mr-1 text-xs text-slate-500">Zoom</span>

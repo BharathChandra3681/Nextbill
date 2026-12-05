@@ -217,16 +217,14 @@ export async function saveDraft(tx: DbOrTx, id: string | null, draft: DocumentDr
       })
       .returning({ id: documentLines.id });
     if (l.timesheet?.length) {
-      await tx
-        .insert(timesheetEntries)
-        .values(
-          l.timesheet.map((e) => ({
-            documentLineId: line!.id,
-            workDate: e.workDate,
-            hours: e.hours,
-            note: e.note ?? null,
-          })),
-        );
+      await tx.insert(timesheetEntries).values(
+        l.timesheet.map((e) => ({
+          documentLineId: line!.id,
+          workDate: e.workDate,
+          hours: e.hours,
+          note: e.note ?? null,
+        })),
+      );
     }
   }
 

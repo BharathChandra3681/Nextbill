@@ -32,12 +32,14 @@ export function DraftEditor({
   liveView,
   search,
   onCreated,
+  onReload,
 }: {
   editorCtx: EditorContextResponse;
   initialView: DocumentViewResponse | null;
   liveView: DocumentViewResponse | null;
   search: URLSearchParams;
   onCreated: (id: string) => void;
+  onReload: () => void;
 }) {
   const qc = useQueryClient();
   const company = editorCtx.company!;
@@ -458,6 +460,7 @@ export function DraftEditor({
         undo={() => dispatch({ type: 'undo' })}
         redo={() => dispatch({ type: 'redo' })}
         issueRef={issueRef}
+        onReload={onReload}
         pdfRef={pdfRef}
         onFocusProblem={(field) => {
           const m = /^lines\.(\d+)\.(\w+)$/.exec(field);

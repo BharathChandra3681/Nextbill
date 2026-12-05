@@ -4,7 +4,7 @@ const p = (loader: () => Promise<{ default: ComponentType }>) => lazy(loader);
 
 export const routes: Array<{ path: string; Component: LazyExoticComponent<ComponentType> }> = [
   { path: '/', Component: p(() => import('./pages/DashboardPage')) },
-  { path: '/documents', Component: p(() => import('./pages/PlaceholderPage')) },
+  { path: '/documents', Component: p(() => import('./pages/DocumentsPage')) },
   { path: '/documents/:id', Component: p(() => import('./pages/editor/EditorPage')) },
   { path: '/clients', Component: p(() => import('./pages/ClientsPage')) },
   { path: '/clients/:id', Component: p(() => import('./pages/ClientDetailPage')) },

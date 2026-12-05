@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -13,6 +14,7 @@ export default function EditorPage() {
   const { id = 'new' } = useParams();
   const [sp] = useSearchParams();
   const navigate = useNavigate();
+  const [epoch, setEpoch] = useState(0);
   const ctx = useQuery({
     queryKey: ['editor-context'],
     queryFn: () => api.get<EditorContextResponse>('/api/editor/context'),
@@ -34,11 +36,15 @@ export default function EditorPage() {
   }
   return (
     <DraftEditor
-      key={key}
+      key={`${key}-${epoch}`}
       editorCtx={ctx.data}
       initialView={isNew || createdHere ? null : view.data!}
       liveView={createdHere ? null : (view.data ?? null)}
       search={sp}
+      onReload={() => {
+        createdKeys.delete(id);
+        setEpoch((e) => e + 1);
+      }}
       onCreated={(newId) => {
         createdKeys.set(newId, key);
         navigate(`/documents/${newId}`, { replace: true });

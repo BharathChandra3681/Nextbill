@@ -267,3 +267,36 @@ export function storedTotals(v: DocumentViewResponse): {
   const byId = new Map(v.lines.map((l, i) => [l.id, totals.lines[i]!]));
   return { totals, lineResult: (key) => byId.get(key) ?? totals.lines[0]! };
 }
+
+/** Paper context for a document exactly as the server returned it (drafts live, issued frozen). */
+export function viewToPaperContext(
+  v: DocumentViewResponse,
+  images: { logoUrl: string | null; signatureUrl: string | null },
+): { ctx: import('./types').PaperContext; lineResult: (key: string) => DocumentTotals['lines'][number] } {
+  const currency = {
+    code: v.currency.code,
+    symbol: v.currency.symbol,
+    minorDigits: v.currency.minorDigits,
+    wordsMajor: v.currency.wordsMajor,
+    wordsMinor: v.currency.wordsMinor,
+  };
+  const { totals, lineResult } = storedTotals(v);
+  return {
+    ctx: {
+      company: v.company!,
+      client: v.client,
+      bank: v.bank,
+      project: v.project,
+      related: v.related,
+      currency,
+      logoUrl: images.logoUrl,
+      signatureUrl: images.signatureUrl,
+      totals,
+      taxMode: v.document.taxMode,
+      placeOfSupply: v.document.placeOfSupply,
+      words: v.document.amountInWords ?? '',
+      ribbon: null,
+    },
+    lineResult,
+  };
+}

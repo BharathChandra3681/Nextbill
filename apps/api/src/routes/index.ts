@@ -10,6 +10,7 @@ import { projectRoutes } from './projects';
 import { serviceRoutes } from './services';
 import { documentRoutes } from './documents';
 import { editorRoutes } from './editor';
+import { printRoutes } from './print';
 
 export async function registerRoutes(app: FastifyInstance) {
   await app.register(healthRoutes);
@@ -23,4 +24,5 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(serviceRoutes);
   await app.register(documentRoutes);
   await app.register(editorRoutes);
+  await app.register(printRoutes);
 }

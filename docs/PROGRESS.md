@@ -53,7 +53,20 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
   - Test by hand: + New invoice → type a client name, Enter → Tab → type "IT consulting", Enter → Tab qty →
     Tab rate → Enter … watch totals/words update; reload the page — the draft is still there.
   - Notes: e2e tests use their own database (billing_e2e). Vite pre-bundles all deps (no mid-session reloads).
-- [ ] Phase 5 — Issue, PDF, history
+- [x] Phase 5 — Issue, PDF, history
+  - Built: Issue (server recomputes + re-validates, FY from issue date, number assigned inside the
+    transaction with SELECT … FOR UPDATE on number_sequences, 16-char GST check, client/company/bank
+    snapshots incl. content-addressed copies of logo/signature, milestones marked invoiced), print route
+    /print/documents/:id with a signed 60-second single-use token, PDF via Playwright Chromium printing that
+    route (bundled Inter + Noto Sans), stored PDF + SHA-256 (verified on download, regenerated if missing),
+    Download / Print (prints the stored PDF), Cancel with reason (blocked once payments or credit notes exist;
+    PDF re-rendered with CANCELLED stamp), Credit notes linked to invoices (reduce outstanding), Duplicate,
+    Quotation/Proforma → Invoice, issued read-only view with PAID/PARTIAL/OVERDUE/UNPAID ribbon, Bills history
+    with tabs, all filters, sorting, pagination, CSV, row actions.
+  - Tests: concurrent issue → consecutive numbers; 31 Mar / 1 Apr numbering; API + SQL immutability;
+    snapshot survives client edit; e2e screenshot-vs-PDF comparison (≈0.02 % pixels differ, limit 1 %),
+    40-line invoice → "Page 2 of 2" with repeated header, ₹ € $ in PDFs.
+  - Test by hand: open a draft → Issue → confirm → Download PDF; Bills → filters; Cancel / Credit note.
 - [ ] Phase 6 — Payments
 - [ ] Phase 7 — Email
 - [ ] Phase 8 — Staff augmentation extras and recurring
