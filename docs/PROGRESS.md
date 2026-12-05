@@ -116,4 +116,15 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
     billed this month (INR equivalent), received this month, overdue list, drafts waiting (incl. recurring),
     last 10 issued, quick buttons, red failed-email badge, backup warning.
   - Test by hand: Reports → This FY → each tab → CSV/Excel; Clients → a client → Statement → PDF.
-- [ ] Phase 10 — Hardening
+- [x] Phase 10 — Hardening
+  - Built: login rate limit (@fastify/rate-limit) + 5-failure / 15-minute lockout, TOTP with recovery codes,
+    CSRF header check on every mutation, helmet with a strict CSP (verified on the production build), session
+    cookie httpOnly + SameSite=Strict (+ Secure in production), uploads PNG/JPEG ≤ 1 MB re-encoded (SVG refused),
+    activity log on login/failed login, document create/issue/cancel/email, credit notes, payment
+    create/edit/delete, write-off, settings changes and backups, with a read-only Activity screen (filters,
+    change diffs, CSV). Encrypted backup (AES-256-GCM, scrypt key from BACKUP_PASSPHRASE; pg_dump + storage zip)
+    via `pnpm backup`, Settings → "Run backup now" and the nightly 02:00 job; keeps 30; `pnpm restore <file>`
+    restores into an empty database only; 48-hour backup warning on the dashboard; `pnpm reset-password` CLI.
+    Simple mode under 768 px (Client → Details → Lines → Notes, "View paper" toggle) editing the same draft.
+  - Test by hand: open the app at phone width; Settings → Backup → Run backup now; `pnpm restore` into a new
+    empty database (see README); Activity shows every action.

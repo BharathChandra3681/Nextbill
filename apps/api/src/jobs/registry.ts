@@ -1,5 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { runRecurring } from '../services/recurring';
+import { runLoggedBackup } from '../services/backup';
 
 export type ScheduledJob = {
   name: string;
@@ -18,6 +19,16 @@ export const jobRegistry: ScheduledJob[] = [
     run: async (log) => {
       const created = await runRecurring();
       if (created.length) log.info({ created }, 'recurring drafts created');
+    },
+  },
+  {
+    // Nightly encrypted backup at 02:00 server time; keeps the 30 most recent.
+    name: 'nightly-backup',
+    cron: '0 2 * * *',
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    run: async (log) => {
+      const r = await runLoggedBackup('nightly');
+      log.info({ file: r.file }, 'backup written');
     },
   },
 ];

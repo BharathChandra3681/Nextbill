@@ -21,6 +21,8 @@ import type { ClientDetail, EditorContextResponse, ProjectDetail } from './types
 import { useAutosave } from './useAutosave';
 import { ActionBar } from './ActionBar';
 import { lineHintsFor } from './hints';
+import { SimpleEditor } from './SimpleEditor';
+import { useIsNarrow } from '@/lib/media';
 
 function toClientSnap(c: Client): ClientSnap {
   return { ...c };
@@ -59,6 +61,8 @@ export function DraftEditor({
   const view = liveView ?? initialView;
   const [clientQuery, setClientQuery] = useState(initialView?.client?.displayName ?? '');
   const [zoom, setZoom] = useState<number | 'fit'>('fit');
+  const narrow = useIsNarrow();
+  const [showPaper, setShowPaper] = useState(false);
   const [docId, setDocId] = useState<string | null>(doc.id);
 
   const apply = useCallback(
@@ -422,7 +426,7 @@ export function DraftEditor({
     const el = wrapRef.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      const sheetPx = (210 / 25.4) * 96 + 48; // sheet + room for row tools
+      const sheetPx = (210 / 25.4) * 96 + (window.innerWidth < 768 ? 8 : 48); // sheet + room for row tools
       setFitScale(Math.min(1.25, Math.max(0.4, el.clientWidth / sheetPx)));
     });
     ro.observe(el);
@@ -437,17 +441,48 @@ export function DraftEditor({
         className="min-w-0 flex-1 overflow-x-auto px-2 py-4 md:px-6"
         onBlur={() => void autosave.saveNow()}
       >
-        <div className="mx-auto w-fit pl-6">
-          <InvoicePaper
-            mode="edit"
-            doc={{ ...doc, id: docId }}
+        {narrow && isDraft && (
+          <div className="mb-3 flex rounded-md border border-slate-300 bg-white p-0.5 text-sm" role="tablist">
+            <button
+              role="tab"
+              aria-selected={!showPaper}
+              className={`flex-1 rounded px-3 py-1.5 ${!showPaper ? 'bg-slate-800 text-white' : ''}`}
+              onClick={() => setShowPaper(false)}
+            >
+              Simple
+            </button>
+            <button
+              role="tab"
+              aria-selected={showPaper}
+              className={`flex-1 rounded px-3 py-1.5 ${showPaper ? 'bg-slate-800 text-white' : ''}`}
+              onClick={() => setShowPaper(true)}
+            >
+              View paper
+            </button>
+          </div>
+        )}
+        {narrow && isDraft && !showPaper ? (
+          <SimpleEditor
+            doc={doc}
             ctx={paperCtx}
-            edit={isDraft ? editApi : null}
+            edit={editApi}
             problems={problems}
-            lineResult={stored ? stored.lineResult : live.lineResult}
-            zoom={scale}
+            lineResult={live.lineResult}
+            currency={currency}
           />
-        </div>
+        ) : (
+          <div className={narrow ? 'mx-auto w-fit' : 'mx-auto w-fit pl-6'}>
+            <InvoicePaper
+              mode="edit"
+              doc={{ ...doc, id: docId }}
+              ctx={paperCtx}
+              edit={isDraft && !narrow ? editApi : null}
+              problems={problems}
+              lineResult={stored ? stored.lineResult : live.lineResult}
+              zoom={scale}
+            />
+          </div>
+        )}
       </div>
       <ActionBar
         doc={{ ...doc, id: docId }}

@@ -104,7 +104,7 @@ function ClientAddress({ ctx }: { ctx: PaperContext }) {
   );
 }
 
-function NewClientPopover({ name, onClose }: { name: string; onClose: () => void }) {
+export function NewClientPopover({ name, onClose }: { name: string; onClose: () => void }) {
   const api = useEditApi()!;
   const [v, setV] = useState<QuickClientInput>({
     displayName: name,

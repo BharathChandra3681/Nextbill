@@ -7,6 +7,7 @@ import { TaxSettings } from './TaxSettings';
 import { LookSettings } from './LookSettings';
 import { SecuritySettings } from './SecuritySettings';
 import { EmailSettings, ReminderSettings, TemplateSettings } from './EmailSettings';
+import { BackupSettings } from './BackupSettings';
 
 export const settingsSections: Array<{ path: string; label: string; Component: ComponentType }> = [
   { path: 'company', label: 'Company', Component: CompanySettings },
@@ -19,4 +20,5 @@ export const settingsSections: Array<{ path: string; label: string; Component: C
   { path: 'reminders', label: 'Reminders', Component: ReminderSettings },
   { path: 'look', label: 'Invoice look', Component: LookSettings },
   { path: 'security', label: 'Security', Component: SecuritySettings },
+  { path: 'backup', label: 'Backup', Component: BackupSettings },
 ];

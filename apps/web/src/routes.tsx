@@ -17,5 +17,5 @@ export const routes: Array<{ path: string; Component: LazyExoticComponent<Compon
   { path: '/services', Component: p(() => import('./pages/ServicesPage')) },
   { path: '/reports', Component: p(() => import('./pages/ReportsPage')) },
   { path: '/settings/*', Component: p(() => import('./pages/settings/SettingsPage')) },
-  { path: '/activity', Component: p(() => import('./pages/PlaceholderPage')) },
+  { path: '/activity', Component: p(() => import('./pages/ActivityPage')) },
 ];

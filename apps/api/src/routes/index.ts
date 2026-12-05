@@ -15,6 +15,7 @@ import { paymentRoutes } from './payments';
 import { emailRoutes } from './email';
 import { recurringRoutes } from './recurring';
 import { reportRoutes } from './reports';
+import { adminRoutes } from './admin';
 
 export async function registerRoutes(app: FastifyInstance) {
   await app.register(healthRoutes);
@@ -33,4 +34,5 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(emailRoutes);
   await app.register(recurringRoutes);
   await app.register(reportRoutes);
+  await app.register(adminRoutes);
 }
