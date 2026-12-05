@@ -174,3 +174,6 @@ Automated: `pnpm test` (125 unit/API tests) and `pnpm test:e2e` (14 browser test
 - The company profile is built in (apps/api/src/company-profile.ts + apps/api/assets/company-logo.png) and
   loaded by the seed; first run only creates the login. GSTIN is still empty and the PAN is a placeholder
   (AAACZ0000Z) — update both in Settings → Company before issuing real invoices.
+- Clients can be in any country (full ISO list via Intl.DisplayNames; Europe listed first). The client's
+  default currency follows its country (EUR in the euro area; GBP, CHF, SEK, NOK, DKK, PLN, CZK seeded; else USD).
+  "VAT number / Tax ID" field for EU clients. Letterhead shows "Telangana, India" instead of "Telangana (36)".

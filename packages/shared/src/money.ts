@@ -37,7 +37,25 @@ export const EUR: CurrencyInfo = {
   wordsMajor: 'Euros',
   wordsMinor: 'Cents',
 };
-export const KNOWN_CURRENCIES: Record<string, CurrencyInfo> = { INR, USD, EUR };
+export const GBP: CurrencyInfo = {
+  code: 'GBP',
+  symbol: '£',
+  minorDigits: 2,
+  wordsMajor: 'Pounds Sterling',
+  wordsMinor: 'Pence',
+};
+export const KNOWN_CURRENCIES: Record<string, CurrencyInfo> = {
+  INR,
+  USD,
+  EUR,
+  GBP,
+  CHF: { code: 'CHF', symbol: 'CHF ', minorDigits: 2, wordsMajor: 'Swiss Francs', wordsMinor: 'Rappen' },
+  SEK: { code: 'SEK', symbol: 'SEK ', minorDigits: 2, wordsMajor: 'Swedish Kronor', wordsMinor: 'Öre' },
+  NOK: { code: 'NOK', symbol: 'NOK ', minorDigits: 2, wordsMajor: 'Norwegian Kroner', wordsMinor: 'Øre' },
+  DKK: { code: 'DKK', symbol: 'DKK ', minorDigits: 2, wordsMajor: 'Danish Kroner', wordsMinor: 'Øre' },
+  PLN: { code: 'PLN', symbol: 'PLN ', minorDigits: 2, wordsMajor: 'Polish Zloty', wordsMinor: 'Groszy' },
+  CZK: { code: 'CZK', symbol: 'CZK ', minorDigits: 2, wordsMajor: 'Czech Koruna', wordsMinor: 'Haléřů' },
+};
 
 export function assertMinor(n: number): number {
   if (!Number.isSafeInteger(n)) throw new Error(`Not a whole minor-unit amount: ${n}`);

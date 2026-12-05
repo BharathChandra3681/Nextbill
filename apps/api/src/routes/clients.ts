@@ -9,6 +9,7 @@ import {
   countryName,
   validateGstin,
   type ClientInput,
+  currencyForCountry,
 } from '@billing/shared';
 import { db } from '../db/client';
 import { clients, projects, rateCards, services } from '../db/schema';
@@ -163,7 +164,8 @@ export async function clientRoutes(app: FastifyInstance) {
         taxId: q.taxId ?? '',
         stateCode: q.kind === 'domestic' ? stateCode : '',
         countryCode: q.kind === 'domestic' ? 'IN' : q.countryCode,
-        defaultCurrency: q.defaultCurrency ?? (q.kind === 'domestic' ? 'INR' : 'USD'),
+        defaultCurrency:
+          q.defaultCurrency ?? (q.kind === 'domestic' ? 'INR' : currencyForCountry(q.countryCode)),
         emailTo: q.email ? [q.email] : [],
         emailCc: [],
       }),

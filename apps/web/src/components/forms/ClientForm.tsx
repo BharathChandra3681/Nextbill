@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { clientSchema, COUNTRIES, GST_STATES, validateGstin } from '@billing/shared';
+import { clientSchema, countryGroups, currencyForCountry, GST_STATES, validateGstin } from '@billing/shared';
 import { api } from '@/lib/api';
 import { applyServerErrors, useZodForm } from '@/lib/form';
 import { useCurrencies } from '@/lib/queries';
@@ -53,8 +53,7 @@ export function ClientForm({ client, onDone }: { client?: Client | null; onDone:
   useEffect(() => {
     if (client) return;
     if (kind === 'foreign') {
-      setValue('countryCode', 'US');
-      setValue('defaultCurrency', 'USD');
+      setValue('countryCode', '');
     } else {
       setValue('countryCode', 'IN');
       setValue('defaultCurrency', 'INR');
@@ -103,7 +102,12 @@ export function ClientForm({ client, onDone }: { client?: Client | null; onDone:
             </Field>
           </>
         ) : (
-          <Field label="Tax ID (VAT / EIN)" error={e.taxId?.message} className="sm:col-span-2">
+          <Field
+            label="VAT number / Tax ID"
+            error={e.taxId?.message}
+            hint="EU clients: their VAT number, e.g. NL123456789B01 — printed under their address."
+            className="sm:col-span-2"
+          >
             <Input {...register('taxId')} />
           </Field>
         )}
@@ -136,11 +140,21 @@ export function ClientForm({ client, onDone }: { client?: Client | null; onDone:
               <Input {...register('stateName')} />
             </Field>
             <Field label="Country" error={e.countryCode?.message}>
-              <Select {...register('countryCode')}>
-                {COUNTRIES.filter((c) => c.code !== 'IN').map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name}
-                  </option>
+              <Select
+                {...register('countryCode', {
+                  // Pick the usual billing currency for the country (EUR in the euro area, GBP, CHF…).
+                  onChange: (ev) => setValue('defaultCurrency', currencyForCountry(ev.target.value)),
+                })}
+              >
+                <option value="">Choose a country…</option>
+                {countryGroups().map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.countries.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </Select>
             </Field>

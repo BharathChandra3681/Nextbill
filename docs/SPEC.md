@@ -130,7 +130,7 @@ All invoices, quotations, proformas and credit notes share one `documents` table
 | --- | --- | --- |
 | `company_settings` (one row) | legal\_name, trade\_name, cin, gstin, pan, address\_line1/2, city, state\_code (2-digit GST code), state\_name, pincode, email, phone, website, logo\_path, signature\_path, default\_terms, default\_notes, default\_payment\_terms\_days, fy\_start\_month (=4), foreign\_tax\_mode (`none` \| `igst`), default\_gst\_rate (=18.00) | Only one row ever exists |
 | `bank_accounts` | label, account\_name, bank\_name, branch, account\_number, ifsc, swift, iban, currency (`INR`/`USD`/`EUR`/`ANY`), upi\_id, is\_default\_for\_currency, is\_active | One default per currency |
-| `currencies` | code (PK), symbol, name, minor\_digits (=2), words\_major ("US Dollars"), words\_minor ("Cents"), is\_active | Seed INR, USD, EUR |
+| `currencies` | code (PK), symbol, name, minor\_digits (=2), words\_major ("US Dollars"), words\_minor ("Cents"), is\_active | Seed INR, USD, EUR, GBP, CHF, SEK, NOK, DKK, PLN, CZK |
 | `users` | email, password\_hash, totp\_secret\_enc, totp\_enabled, last\_login\_at | One row in v1 |
 | `sessions` | user\_id, expires\_at, ip, user\_agent |  |
 
@@ -138,7 +138,7 @@ All invoices, quotations, proformas and credit notes share one `documents` table
 
 | Table | Key fields | Rules |
 | --- | --- | --- |
-| `clients` | display\_name, legal\_name, kind (`domestic` \| `foreign`), gstin, pan, tax\_id (VAT/EIN), address\_line1/2, city, state\_code, state\_name, postal\_code, country\_code (ISO-2), default\_currency, contact\_name, email\_to (text\[\]), email\_cc (text\[\]), phone, payment\_terms\_days, notes, is\_active | Domestic: state\_code required; GSTIN validated (15 chars, checksum) when present. Foreign: country\_code ≠ IN, no GSTIN |
+| `clients` | display\_name, legal\_name, kind (`domestic` \| `foreign`), gstin, pan, tax\_id (VAT/EIN), address\_line1/2, city, state\_code, state\_name, postal\_code, country\_code (ISO-2), default\_currency, contact\_name, email\_to (text\[\]), email\_cc (text\[\]), phone, payment\_terms\_days, notes, is\_active | Domestic: state\_code required; GSTIN validated (15 chars, checksum) when present. Foreign: any country except IN (pickers list Europe first, then every other country), no GSTIN; VAT number in tax\_id; default currency follows the country (EUR in the euro area, GBP, CHF, SEK, NOK, DKK, PLN, CZK, else USD) |
 | `projects` | client\_id, name, code, po\_number, start\_date, end\_date, status (`active` \| `closed`), currency, notes |  |
 | `milestones` | project\_id, name, amount\_minor OR percent, currency, status (`pending` \| `invoiced`), invoiced\_document\_id | For fixed-price projects |
 | `services` | name, description, sac\_code, gst\_rate, default\_unit (`hour` \| `day` \| `month` \| `fixed` \| `item`), default\_rate\_minor, default\_currency, category, is\_active, sort\_order | Seeded (see Business rules) |

@@ -146,7 +146,9 @@ describe('draft documents', () => {
     const ctx = (await c.get('/api/editor/context')).json();
     expect(ctx.services).toHaveLength(8);
     expect(ctx.banks).toHaveLength(2);
-    expect(ctx.currencies.map((x: { code: string }) => x.code)).toEqual(['EUR', 'INR', 'USD']);
+    expect(ctx.currencies.map((x: { code: string }) => x.code)).toEqual(
+      expect.arrayContaining(['EUR', 'INR', 'USD', 'GBP', 'CHF']),
+    );
     expect(ctx.company.defaultPaymentTermsDays).toBe(15);
   });
 });

@@ -10,6 +10,7 @@ export type QuickClientInput = {
   gstin?: string;
   taxId?: string;
   email?: string;
+  defaultCurrency?: string;
 };
 
 /** Everything the paper needs to edit a draft. Absent in print/read-only mode. */

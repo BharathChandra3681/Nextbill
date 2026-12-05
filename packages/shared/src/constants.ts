@@ -47,56 +47,69 @@ export function stateName(code: string | null | undefined): string {
   return GST_STATES.find((s) => s.code === code)?.name ?? '';
 }
 
-export const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = [
-  { code: 'IN', name: 'India' },
-  { code: 'US', name: 'United States' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'NL', name: 'Netherlands' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'FR', name: 'France' },
-  { code: 'BE', name: 'Belgium' },
-  { code: 'IE', name: 'Ireland' },
-  { code: 'ES', name: 'Spain' },
-  { code: 'IT', name: 'Italy' },
-  { code: 'PT', name: 'Portugal' },
-  { code: 'LU', name: 'Luxembourg' },
-  { code: 'AT', name: 'Austria' },
-  { code: 'CH', name: 'Switzerland' },
-  { code: 'SE', name: 'Sweden' },
-  { code: 'NO', name: 'Norway' },
-  { code: 'DK', name: 'Denmark' },
-  { code: 'FI', name: 'Finland' },
-  { code: 'PL', name: 'Poland' },
-  { code: 'CZ', name: 'Czechia' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'MX', name: 'Mexico' },
-  { code: 'BR', name: 'Brazil' },
-  { code: 'AU', name: 'Australia' },
-  { code: 'NZ', name: 'New Zealand' },
-  { code: 'SG', name: 'Singapore' },
-  { code: 'MY', name: 'Malaysia' },
-  { code: 'JP', name: 'Japan' },
-  { code: 'KR', name: 'South Korea' },
-  { code: 'CN', name: 'China' },
-  { code: 'HK', name: 'Hong Kong' },
-  { code: 'AE', name: 'United Arab Emirates' },
-  { code: 'SA', name: 'Saudi Arabia' },
-  { code: 'QA', name: 'Qatar' },
-  { code: 'KW', name: 'Kuwait' },
-  { code: 'OM', name: 'Oman' },
-  { code: 'BH', name: 'Bahrain' },
-  { code: 'IL', name: 'Israel' },
-  { code: 'ZA', name: 'South Africa' },
-  { code: 'KE', name: 'Kenya' },
-  { code: 'NG', name: 'Nigeria' },
-  { code: 'LK', name: 'Sri Lanka' },
-  { code: 'NP', name: 'Nepal' },
-  { code: 'BD', name: 'Bangladesh' },
-];
+/** ISO 3166-1 alpha-2 codes of every country. Names come from Intl.DisplayNames (English). */
+const ALL_COUNTRY_CODES = (
+  'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ ' +
+  'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR ' +
+  'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO ' +
+  'JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR ' +
+  'MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO ' +
+  'RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV ' +
+  'TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'
+).split(' ');
+
+/** European countries, listed first in client pickers (most clients are in Europe). */
+export const EUROPE_CODES: ReadonlyArray<string> =
+  'AD AL AT BA BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA'.split(
+    ' ',
+  );
+
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
 export function countryName(code: string | null | undefined): string {
   if (!code) return '';
-  return COUNTRIES.find((c) => c.code === code)?.name ?? code;
+  try {
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+export const COUNTRIES: ReadonlyArray<{ code: string; name: string }> = ALL_COUNTRY_CODES.map((code) => ({
+  code,
+  name: countryName(code),
+})).sort((a, b) => a.name.localeCompare(b.name));
+
+/** Country groups for pickers: Europe first, then every other country (India excluded for foreign clients). */
+export function countryGroups(
+  excludeIndia = true,
+): Array<{ label: string; countries: Array<{ code: string; name: string }> }> {
+  const europe = COUNTRIES.filter((c) => EUROPE_CODES.includes(c.code));
+  const rest = COUNTRIES.filter((c) => !EUROPE_CODES.includes(c.code) && !(excludeIndia && c.code === 'IN'));
+  return [
+    { label: 'Europe', countries: europe },
+    { label: 'Rest of the world', countries: rest },
+  ];
+}
+
+const EURO_AREA = 'AD AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MC ME MT NL PT SI SK SM VA'.split(' ');
+const OWN_CURRENCY: Record<string, string> = {
+  GB: 'GBP',
+  CH: 'CHF',
+  LI: 'CHF',
+  SE: 'SEK',
+  NO: 'NOK',
+  DK: 'DKK',
+  PL: 'PLN',
+  CZ: 'CZK',
+  IN: 'INR',
+};
+
+/** Sensible billing currency for a client's country: EUR in the euro area, the local currency where seeded, else USD. */
+export function currencyForCountry(code: string | null | undefined): string {
+  if (!code) return 'USD';
+  if (EURO_AREA.includes(code)) return 'EUR';
+  return OWN_CURRENCY[code] ?? 'USD';
 }
 
 export const DOC_TYPES = ['invoice', 'quotation', 'proforma', 'credit_note'] as const;

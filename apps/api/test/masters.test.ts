@@ -164,12 +164,12 @@ describe('projects, milestones, services and rate cards', () => {
 
   it('adds a currency and keeps INR on', async () => {
     const r = await c.post('/api/currencies', {
-      code: 'GBP',
-      symbol: '£',
-      name: 'Pound sterling',
+      code: 'AUD',
+      symbol: 'A$',
+      name: 'Australian Dollar',
       minorDigits: 2,
-      wordsMajor: 'Pounds',
-      wordsMinor: 'Pence',
+      wordsMajor: 'Australian Dollars',
+      wordsMinor: 'Cents',
       isActive: true,
     });
     expect(r.statusCode).toBe(200);

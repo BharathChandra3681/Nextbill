@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import QRCode from 'qrcode';
 import {
-  COUNTRIES,
+  countryGroups,
+  currencyForCountry,
   countryName,
   DOC_TITLES,
   formatMoney,
@@ -33,7 +34,7 @@ export function Letterhead({ ctx }: { ctx: PaperContext }) {
     c.addressLine1,
     c.addressLine2,
     [c.city, c.pincode].filter(Boolean).join(' – '),
-    c.stateName ? `${c.stateName} (${c.stateCode})` : null,
+    c.stateName ? `${c.stateName}, India` : 'India',
   ]
     .filter(Boolean)
     .join(', ');
@@ -112,7 +113,7 @@ export function NewClientPopover({ name, onClose }: { name: string; onClose: () 
     displayName: name,
     kind: 'domestic',
     stateCode: '',
-    countryCode: 'US',
+    countryCode: '',
     gstin: '',
     taxId: '',
     email: '',
@@ -124,7 +125,11 @@ export function NewClientPopover({ name, onClose }: { name: string; onClose: () 
     setBusy(true);
     setError(null);
     try {
-      await api.createClient({ ...v, stateCode: gstState?.valid ? gstState.stateCode : v.stateCode });
+      await api.createClient({
+        ...v,
+        stateCode: gstState?.valid ? gstState.stateCode : v.stateCode,
+        defaultCurrency: v.kind === 'foreign' ? currencyForCountry(v.countryCode) : 'INR',
+      });
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not add the client');
@@ -204,15 +209,20 @@ export function NewClientPopover({ name, onClose }: { name: string; onClose: () 
             onChange={(e) => setV({ ...v, countryCode: e.target.value })}
             aria-label="New client country"
           >
-            {COUNTRIES.filter((c) => c.code !== 'IN').map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
+            <option value="">Choose a country…</option>
+            {countryGroups().map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
           <input
             className={input}
-            placeholder="Tax ID (VAT / EIN, optional)"
+            placeholder="VAT number / Tax ID (optional)"
             value={v.taxId}
             onChange={(e) => setV({ ...v, taxId: e.target.value })}
             aria-label="New client tax ID"
