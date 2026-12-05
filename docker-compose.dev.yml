@@ -1,0 +1,14 @@
+# Development only: PostgreSQL 16 for local work. Usage: docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: billing
+      POSTGRES_PASSWORD: billing
+      POSTGRES_DB: billing
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - billing-pg:/var/lib/postgresql/data
+volumes:
+  billing-pg:

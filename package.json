@@ -1,0 +1,41 @@
+{
+  "name": "billing",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"pnpm --filter @billing/api dev\" \"pnpm --filter @billing/web dev\"",
+    "build": "pnpm --filter @billing/web build",
+    "start": "pnpm --filter @billing/api start",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --parallel typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "db:generate": "pnpm --filter @billing/api db:generate",
+    "db:migrate": "pnpm --filter @billing/api db:migrate",
+    "db:seed": "pnpm --filter @billing/api db:seed",
+    "backup": "pnpm --filter @billing/api backup",
+    "restore": "pnpm --filter @billing/api restore",
+    "reset-password": "pnpm --filter @billing/api reset-password"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

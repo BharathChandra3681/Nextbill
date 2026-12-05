@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+apps/api/storage/
+backups/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+coverage/
+.vite/
+.e2e-storage/
+.api-test-storage/

@@ -1,0 +1,16 @@
+import type { FastifyInstance } from 'fastify';
+import { healthRoutes } from './health';
+import { authRoutes } from './auth';
+import { setupRoutes } from './setup';
+import { settingsRoutes } from './settings';
+import { fileRoutes } from './files';
+import { emailSettingsRoutes } from './email-settings';
+
+export async function registerRoutes(app: FastifyInstance) {
+  await app.register(healthRoutes);
+  await app.register(authRoutes);
+  await app.register(setupRoutes);
+  await app.register(settingsRoutes);
+  await app.register(fileRoutes);
+  await app.register(emailSettingsRoutes);
+}
