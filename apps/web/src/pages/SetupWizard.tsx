@@ -117,10 +117,10 @@ function StepBanks({ onBack, onNext }: { onBack: () => void; onNext: () => void 
   const list = banks.data ?? [];
   return (
     <div className="space-y-4">
-      <h2 className="font-medium">3. Bank accounts</h2>
+      <h2 className="font-medium">3. Bank accounts (optional)</h2>
       <p className="text-sm text-slate-500">
-        Add one account per currency you bill in. The default account for the invoice's currency is printed on
-        the invoice.
+        Bank details are not printed on invoices unless you choose an account on a particular invoice. You can
+        skip this step and add accounts later in Settings → Bank accounts.
       </p>
       {list.length > 0 && (
         <ul className="divide-y divide-slate-100 rounded-md border border-slate-200">
@@ -137,22 +137,20 @@ function StepBanks({ onBack, onNext }: { onBack: () => void; onNext: () => void 
           ))}
         </ul>
       )}
-      {adding || list.length === 0 ? (
+      {adding ? (
         <div className="rounded-md border border-slate-200 p-4">
-          <BankAccountForm key={list.length} onDone={list.length > 0 ? () => setAdding(false) : undefined} />
+          <BankAccountForm key={list.length} onDone={() => setAdding(false)} />
         </div>
       ) : (
         <Button variant="outline" onClick={() => setAdding(true)}>
-          + Add another account
+          + Add a bank account
         </Button>
       )}
       <div className="flex justify-between border-t border-slate-100 pt-4">
         <Button variant="ghost" onClick={onBack}>
           Back
         </Button>
-        <Button onClick={onNext} disabled={list.length === 0}>
-          Continue
-        </Button>
+        <Button onClick={onNext}>{list.length === 0 ? 'Skip' : 'Continue'}</Button>
       </div>
     </div>
   );

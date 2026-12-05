@@ -37,7 +37,9 @@ export function Letterhead({ ctx }: { ctx: PaperContext }) {
   ]
     .filter(Boolean)
     .join(', ');
-  const ids = [c.gstin && `GSTIN: ${c.gstin}`, c.pan && `PAN: ${c.pan}`].filter(Boolean).join('   ·   ');
+  const ids = [c.cin && `CIN: ${c.cin}`, c.gstin && `GSTIN: ${c.gstin}`, c.pan && `PAN: ${c.pan}`]
+    .filter(Boolean)
+    .join('   ·   ');
   const contact = [c.email, c.phone, c.website].filter(Boolean).join('   ·   ');
   return (
     <div className="paper-letterhead group relative">
@@ -679,11 +681,16 @@ export function BankBlock({ doc, ctx }: { doc: PaperDoc; ctx: PaperContext }) {
   const api = useEditApi();
   const b = ctx.bank;
   const showUpi = doc.currency === 'INR' && b?.upiId && ctx.totals.total > 0 && doc.docType !== 'credit_note';
+  const canChoose = Boolean(editable && api && api.banks.length > 0);
+  // Bank details are optional: nothing is printed unless an account is chosen for this document.
+  if (!b && !canChoose) return <div />;
   return (
     <div className="paper-bank">
       <div>
-        <div className="paper-label">Bank details</div>
-        {editable && api && (
+        {(b || canChoose) && (
+          <div className="paper-label">{b ? 'Bank details' : 'Bank details (optional — not printed)'}</div>
+        )}
+        {canChoose && api && (
           <PSelect
             value={doc.bankAccountId ?? ''}
             onChange={(v) => api.set('bankAccountId', v || null)}
@@ -693,8 +700,7 @@ export function BankBlock({ doc, ctx }: { doc: PaperDoc; ctx: PaperContext }) {
                 value: x.id,
                 label: `${x.label}${x.currency !== doc.currency && x.currency !== 'ANY' ? ` (${x.currency})` : ''}`,
               }))}
-            placeholder="Choose a bank account…"
-            problem="bankAccount"
+            placeholder="None — don't print bank details"
             aria-label="Bank account"
             tabIndex={-1}
             dataField="bankAccount"

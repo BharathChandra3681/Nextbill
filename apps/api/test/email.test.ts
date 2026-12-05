@@ -106,7 +106,7 @@ describe('email', () => {
     expect(d.body).toContain('Dear Priya');
     expect(d.body).toContain('₹1,18,000.00');
     expect(d.body).toContain('16 Dec 2026');
-    expect(d.body).toContain('IFSC: HDFC0001234');
+    expect(d.body).not.toContain('IFSC'); // bank details are not sent by default
     expect(d.body).not.toMatch(/\{\{/);
     expect(d.attachmentName).toBe('INV-2026-27-0001.pdf');
   });

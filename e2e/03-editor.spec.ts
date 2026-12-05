@@ -36,6 +36,8 @@ test('invoice made with the keyboard only, autosaved, survives reload', async ({
   ).toBeVisible();
   await expect(page.getByTestId('saved-indicator')).toBeVisible({ timeout: 10_000 });
   expect(Date.now() - started).toBeLessThan(60_000);
+  // No bank account is chosen by default, so the invoice prints no bank details.
+  await expect(page.getByText('Bank details (optional — not printed)')).toBeVisible();
   await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}/);
   await page.screenshot({ path: 'test-results/editor.png', fullPage: true });
 

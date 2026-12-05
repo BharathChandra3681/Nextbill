@@ -14,6 +14,7 @@ test('first-run setup wizard, then login', async ({ page }) => {
   // 2. Company profile
   await expect(page.getByRole('heading', { name: '2. Company profile' })).toBeVisible();
   await page.getByLabel('Legal name').fill('Ziensys Technologies Pvt Ltd');
+  await page.getByLabel('CIN').fill('U62013TS2026PTC218595');
   await page.getByLabel('Address line 1').fill('12 MG Road');
   await page.getByLabel('City').fill('Bengaluru');
   await page.getByLabel('PIN code').fill('560001');
@@ -22,7 +23,9 @@ test('first-run setup wizard, then login', async ({ page }) => {
   await page.getByRole('button', { name: 'Save and continue' }).click();
 
   // 3. Bank account
-  await expect(page.getByRole('heading', { name: '3. Bank accounts' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '3. Bank accounts (optional)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Skip' })).toBeVisible();
+  await page.getByRole('button', { name: '+ Add a bank account' }).click();
   await page.getByLabel('Label').fill('HDFC current (INR)');
   await page.getByLabel('Account name').fill('Ziensys Technologies Pvt Ltd');
   await page.getByLabel('Bank name').fill('HDFC Bank');

@@ -292,6 +292,7 @@ export type CompanySnapshot = Pick<
   CompanyRow,
   | 'legalName'
   | 'tradeName'
+  | 'cin'
   | 'gstin'
   | 'pan'
   | 'addressLine1'
@@ -317,6 +318,7 @@ export function companySnapshot(
   return {
     legalName: c.legalName,
     tradeName: c.tradeName,
+    cin: c.cin,
     gstin: c.gstin,
     pan: c.pan,
     addressLine1: c.addressLine1,

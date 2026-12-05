@@ -21,6 +21,7 @@ export function CompanyProfileForm({
   const form = useZodForm(companyProfileSchema, {
     legalName: company?.legalName ?? '',
     tradeName: company?.tradeName ?? '',
+    cin: company?.cin ?? '',
     gstin: company?.gstin ?? '',
     pan: company?.pan ?? '',
     addressLine1: company?.addressLine1 ?? '',
@@ -65,6 +66,14 @@ export function CompanyProfileForm({
         </Field>
         <Field label="Trade name (optional)" error={e.tradeName?.message}>
           <Input {...register('tradeName')} />
+        </Field>
+        <Field
+          label="CIN"
+          error={e.cin?.message}
+          hint="Printed on the letterhead (Companies Act)."
+          className="sm:col-span-2"
+        >
+          <Input {...register('cin')} className="uppercase" maxLength={21} />
         </Field>
         <Field label="GSTIN" error={e.gstin?.message} hint="State and PAN fill in from the GSTIN.">
           <Input {...register('gstin')} className="uppercase" maxLength={15} />

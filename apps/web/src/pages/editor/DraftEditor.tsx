@@ -14,7 +14,7 @@ import type {
   PaperLine,
 } from '@/components/paper/types';
 import type { Client } from '@/lib/types';
-import { addDays, defaultBankFor, newPaperDoc } from './defaults';
+import { addDays, newPaperDoc } from './defaults';
 import { historyReducer, withNextLine } from './history';
 import { applyOption, buildLineOptions, milestoneAmount, milestoneLabel } from './options';
 import type { ClientDetail, EditorContextResponse, ProjectDetail } from './types';
@@ -224,7 +224,7 @@ export function DraftEditor({
                 : c?.lastExchangeRate
                   ? String(Number(c.lastExchangeRate))
                   : '',
-          bankAccountId: defaultBankFor(editorCtx, code) ?? d.bankAccountId,
+          bankAccountId: d.bankAccountId,
         };
       }),
     [apply, editorCtx],
@@ -255,10 +255,7 @@ export function DraftEditor({
                 : cur?.lastExchangeRate
                   ? String(Number(cur.lastExchangeRate))
                   : '',
-          bankAccountId:
-            sameCurrency && d.bankAccountId
-              ? d.bankAccountId
-              : (defaultBankFor(editorCtx, c.defaultCurrency) ?? d.bankAccountId),
+          bankAccountId: d.bankAccountId,
           dueDate:
             d.docType === 'credit_note' || !d.issueDate
               ? d.dueDate

@@ -164,3 +164,10 @@ Automated: `pnpm test` (125 unit/API tests) and `pnpm test:e2e` (14 browser test
 | 5 wrong passwords lock for 15 minutes; TOTP required when 2FA on | PASS | API tests |
 | `pnpm backup` then `pnpm restore` into an empty DB brings back every document and PDF | PASS | CLI run on e2e data: 11 docs, 1 payment, 8 PDFs byte-identical; also an API test |
 | Server not reachable from another machine (127.0.0.1) | PASS | listening on 127.0.0.1:3000 only; LAN address refused |
+
+## Changes after v1 (05 Dec 2026)
+
+- Bank details are optional and off by default (owner's request): new documents have no bank account, nothing
+  bank-related is printed unless an account is chosen on that document, Issue no longer requires one, the setup
+  wizard's bank step can be skipped, and the default email templates no longer include {{bank_details}}.
+- Company CIN added (migration 0002) and printed on the letterhead next to GSTIN/PAN (Companies Act s.12).

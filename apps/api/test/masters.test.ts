@@ -195,3 +195,19 @@ describe('projects, milestones, services and rate cards', () => {
     expect(ok.json().numberFormats.quotation).toBe('QT/{FY}/{SEQ:4}');
   });
 });
+
+describe('company CIN', () => {
+  it('validates and stores the CIN for the letterhead', async () => {
+    const base = {
+      legalName: 'Ziensys IT Solution Private Limited',
+      addressLine1: 'WeWork Rajapushpa Summit',
+      city: 'Hyderabad',
+      stateCode: '36',
+      pincode: '500032',
+      email: 'accounts@example.com',
+    };
+    expect((await c.put('/api/settings/company/profile', { ...base, cin: 'ABC' })).statusCode).toBe(400);
+    const ok = await c.put('/api/settings/company/profile', { ...base, cin: 'u62013ts2026ptc218595' });
+    expect(ok.json()).toMatchObject({ cin: 'U62013TS2026PTC218595', stateName: 'Telangana' });
+  });
+});

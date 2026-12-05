@@ -21,16 +21,6 @@ export function previousMonth(iso: string): { start: string; end: string } {
   return { start: `${py}-${mm}-01`, end: `${py}-${mm}-${String(last).padStart(2, '0')}` };
 }
 
-export function defaultBankFor(ctx: EditorContextResponse, currency: string): string | null {
-  const active = ctx.banks.filter((b) => b.isActive);
-  return (
-    active.find((b) => b.currency === currency && b.isDefaultForCurrency)?.id ??
-    active.find((b) => b.currency === currency)?.id ??
-    active.find((b) => b.currency === 'ANY')?.id ??
-    null
-  );
-}
-
 export function newPaperDoc(ctx: EditorContextResponse, typeParam: string | null): PaperDoc {
   const docType: DocType = (DOC_TYPES as readonly string[]).includes(typeParam ?? '')
     ? (typeParam as DocType)
@@ -59,7 +49,8 @@ export function newPaperDoc(ctx: EditorContextResponse, typeParam: string | null
     reference: '',
     notes: c?.defaultNotes ?? '',
     terms: c?.defaultTerms ?? '',
-    bankAccountId: defaultBankFor(ctx, 'INR'),
+    // Bank details are optional and off by default; choose an account on the paper to print one.
+    bankAccountId: null,
     discountMinor: 0,
     relatedDocumentId: null,
     cancelReason: null,

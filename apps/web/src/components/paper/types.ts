@@ -81,6 +81,8 @@ export type ClientSnap = {
 export type CompanySnap = {
   legalName: string;
   tradeName: string | null;
+  /** Older snapshots (issued before CIN existed) may not have it. */
+  cin?: string | null;
   gstin: string | null;
   pan: string | null;
   addressLine1: string | null;

@@ -57,7 +57,6 @@ export function issueProblems(doc: IssueCheckInput): { problems: IssueProblem[];
       field: 'exchangeRate',
       message: 'Enter the exchange rate (INR per 1 ' + doc.currency + ')',
     });
-  if (!doc.bankAccountId) problems.push({ field: 'bankAccount', message: 'Select a bank account' });
   if (!doc.issueDate) problems.push({ field: 'issueDate', message: 'Enter the date' });
   if (doc.clientId && doc.clientKind === 'domestic' && !doc.clientGstin)
     warnings.push({ field: 'client', message: 'Client has no GSTIN — this will be a B2C invoice' });

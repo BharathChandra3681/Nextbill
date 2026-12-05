@@ -148,12 +148,12 @@ export function SimpleEditor({
                 </Select>
               </Field>
             )}
-            <Field label="Bank account" error={problems.bankAccount} className="col-span-2">
+            <Field label="Bank details on the invoice (optional)" className="col-span-2">
               <Select
                 value={doc.bankAccountId ?? ''}
                 onChange={(e) => edit.set('bankAccountId', e.target.value || null)}
               >
-                <option value="">Choose…</option>
+                <option value="">None — don't print bank details</option>
                 {edit.banks.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.label}

@@ -40,6 +40,8 @@ export const companySettings = pgTable('company_settings', {
   id: id(),
   legalName: text('legal_name').notNull().default(''),
   tradeName: text('trade_name'),
+  /** Corporate Identity Number — printed on the letterhead (Companies Act s.12). */
+  cin: text('cin'),
   gstin: text('gstin'),
   pan: text('pan'),
   addressLine1: text('address_line1'),

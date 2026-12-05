@@ -30,6 +30,17 @@ export const companyProfileSchema = z
   .object({
     legalName: z.string().trim().min(1, 'Company name is required'),
     tradeName: optionalText,
+    cin: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .transform((s) => (s === '' ? null : s))
+      .nullable()
+      .optional()
+      .refine(
+        (v) => !v || /^[LU]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}$/.test(v),
+        'CIN looks like U62013TS2026PTC218595',
+      ),
     gstin: gstinField,
     pan: panField,
     addressLine1: z.string().trim().min(1, 'Address is required'),

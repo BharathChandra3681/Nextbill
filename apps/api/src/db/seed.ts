@@ -99,7 +99,7 @@ export const SEED_TEMPLATES: Array<{
   {
     key: 'invoice',
     subject: 'Invoice {{doc_number}} from {{company_name}}',
-    body: `Dear {{contact_name}},\n\nPlease find attached invoice {{doc_number}} dated {{issue_date}} for {{total}}, due on {{due_date}}.\n\nPayment details:\n{{bank_details}}\n\nThank you for your business.\n\n${SIGN_OFF}`,
+    body: `Dear {{contact_name}},\n\nPlease find attached invoice {{doc_number}} dated {{issue_date}} for {{total}}, due on {{due_date}}.\n\nThank you for your business.\n\n${SIGN_OFF}`,
   },
   {
     key: 'quotation',
@@ -109,7 +109,7 @@ export const SEED_TEMPLATES: Array<{
   {
     key: 'proforma',
     subject: 'Proforma invoice {{doc_number}} from {{company_name}}',
-    body: `Dear {{contact_name}},\n\nPlease find attached proforma invoice {{doc_number}} dated {{issue_date}} for {{total}}.\n\nPayment details:\n{{bank_details}}\n\n${SIGN_OFF}`,
+    body: `Dear {{contact_name}},\n\nPlease find attached proforma invoice {{doc_number}} dated {{issue_date}} for {{total}}.\n\n${SIGN_OFF}`,
   },
   {
     key: 'credit_note',
@@ -124,12 +124,12 @@ export const SEED_TEMPLATES: Array<{
   {
     key: 'reminder_before',
     subject: 'Reminder: invoice {{doc_number}} is due on {{due_date}}',
-    body: `Dear {{contact_name}},\n\nThis is a friendly reminder that invoice {{doc_number}} for {{total}} is due on {{due_date}}. The outstanding amount is {{outstanding}}.\n\nPayment details:\n{{bank_details}}\n\nIf you have already paid, please ignore this message.\n\n${SIGN_OFF}`,
+    body: `Dear {{contact_name}},\n\nThis is a friendly reminder that invoice {{doc_number}} for {{total}} is due on {{due_date}}. The outstanding amount is {{outstanding}}.\n\nIf you have already paid, please ignore this message.\n\n${SIGN_OFF}`,
   },
   {
     key: 'reminder_after',
     subject: 'Overdue: invoice {{doc_number}} was due on {{due_date}}',
-    body: `Dear {{contact_name}},\n\nOur records show that invoice {{doc_number}} for {{total}}, due on {{due_date}}, is still open. The outstanding amount is {{outstanding}}.\n\nPayment details:\n{{bank_details}}\n\nIf you have already paid, please share the payment reference so we can match it.\n\n${SIGN_OFF}`,
+    body: `Dear {{contact_name}},\n\nOur records show that invoice {{doc_number}} for {{total}}, due on {{due_date}}, is still open. The outstanding amount is {{outstanding}}.\n\nIf you have already paid, please share the payment reference so we can match it.\n\n${SIGN_OFF}`,
   },
 ];
 

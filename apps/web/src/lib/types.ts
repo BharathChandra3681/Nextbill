@@ -3,6 +3,7 @@ export type Company = {
   id: string;
   legalName: string;
   tradeName: string | null;
+  cin: string | null;
   gstin: string | null;
   pan: string | null;
   addressLine1: string | null;

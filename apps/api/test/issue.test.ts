@@ -72,7 +72,7 @@ describe('issue', () => {
     });
     const r = await issue(id);
     expect(r.statusCode).toBe(400);
-    expect(r.json().fields).toHaveProperty('bankAccount');
+    expect(r.json().fields).not.toHaveProperty('bankAccount'); // bank details are optional
     expect(r.json().fields).toHaveProperty(['lines.0.sacCode']);
   });
 

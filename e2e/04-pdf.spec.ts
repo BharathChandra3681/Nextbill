@@ -62,6 +62,7 @@ test('PDF matches the on-screen sheet, flows to page 2, renders ₹ € $', asyn
   expect(pages[0]!.text).toContain(issued.document.number);
   expect(pages[0]!.text).toContain('₹');
   expect(pages[0]!.text).toContain('Page 1 of 1');
+  expect(pages[0]!.text).toContain('CIN: U62013TS2026PTC218595');
 
   // Screenshot of the print route at A4 size (96 dpi) vs the PDF rasterised at 96 dpi
   const { token } = await api.post(`/api/documents/${id}/print-token`);

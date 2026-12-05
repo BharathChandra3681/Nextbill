@@ -128,7 +128,7 @@ All invoices, quotations, proformas and credit notes share one `documents` table
 
 | Table | Key fields | Rules |
 | --- | --- | --- |
-| `company_settings` (one row) | legal\_name, trade\_name, gstin, pan, address\_line1/2, city, state\_code (2-digit GST code), state\_name, pincode, email, phone, website, logo\_path, signature\_path, default\_terms, default\_notes, default\_payment\_terms\_days, fy\_start\_month (=4), foreign\_tax\_mode (`none` \| `igst`), default\_gst\_rate (=18.00) | Only one row ever exists |
+| `company_settings` (one row) | legal\_name, trade\_name, cin, gstin, pan, address\_line1/2, city, state\_code (2-digit GST code), state\_name, pincode, email, phone, website, logo\_path, signature\_path, default\_terms, default\_notes, default\_payment\_terms\_days, fy\_start\_month (=4), foreign\_tax\_mode (`none` \| `igst`), default\_gst\_rate (=18.00) | Only one row ever exists |
 | `bank_accounts` | label, account\_name, bank\_name, branch, account\_number, ifsc, swift, iban, currency (`INR`/`USD`/`EUR`/`ANY`), upi\_id, is\_default\_for\_currency, is\_active | One default per currency |
 | `currencies` | code (PK), symbol, name, minor\_digits (=2), words\_major ("US Dollars"), words\_minor ("Cents"), is\_active | Seed INR, USD, EUR |
 | `users` | email, password\_hash, totp\_secret\_enc, totp\_enabled, last\_login\_at | One row in v1 |
@@ -224,7 +224,7 @@ These rules are the core of the app. Put all calculations in `packages/shared` w
 - Non-INR documents require `exchange_rate` (INR per 1 unit). It is prefilled with the last rate used for that currency and can be edited. `exchange_rate_note` records the source, for example "RBI reference rate 05-Dec-2026".
 - `total_inr_minor = round(total_minor × exchange_rate)` is stored for GST reports.
 - For `export_igst`, the printed invoice also shows the taxable value and IGST in INR.
-- Bank details printed on the invoice = the default bank account for the document's currency. This can be changed per document.
+- Bank details are **not** printed by default. They appear on a document only when a bank account is chosen for it in the editor (the owner shares payment details separately).
 
 ### Payments and status
 
@@ -251,7 +251,6 @@ Issue is blocked until all of these hold:
 - there is at least one line, and every line has a SAC code
 - the total is above 0
 - non-INR documents have an exchange rate
-- a bank account is selected
 
 A domestic client with no GSTIN only shows a warning (treated as B2C).
 
@@ -308,7 +307,7 @@ The editor is an A4 sheet that looks exactly like the final PDF. The user clicks
 
 ### Layout of the sheet (top to bottom)
 
-1. **Letterhead** (from settings, not editable here): logo, company name, address, GSTIN, PAN, email, phone. Clicking it shows a small "Edit in Settings" link.
+1. **Letterhead** (from settings, not editable here): logo, company name, address, CIN, GSTIN, PAN, email, phone. Clicking it shows a small "Edit in Settings" link.
 2. **Title:** "TAX INVOICE", "QUOTATION", "PROFORMA INVOICE" or "CREDIT NOTE". Foreign invoices add the subtitle "Export of Services".
 3. **Bill To** (left) and **invoice details** (right):
    - Invoice No. shows "Assigned on issue" while draft.
@@ -317,7 +316,7 @@ The editor is an A4 sheet that looks exactly like the final PDF. The user clicks
 5. **Tax summary by SAC and rate** (taxable value, CGST/SGST or IGST) for domestic and `export_igst` documents.
 6. **Totals block** (right): Subtotal, Discount, Taxable value, CGST/SGST or IGST, Round off, **Total**. Foreign documents add "Equivalent in INR @ rate".
 7. **Amount in words.**
-8. **Bank details** for the document's currency (account, IFSC or SWIFT/IBAN). For INR documents, a UPI QR code for the exact amount (when a UPI ID is set).
+8. **Bank details**, only when a bank account is chosen for the document (account, IFSC or SWIFT/IBAN). For INR documents, a UPI QR code for the exact amount (when a UPI ID is set). Nothing is printed otherwise.
 9. **Notes** and **Terms** (pre-filled from settings, editable per document).
 10. **Signature block:** "For \<Company>", signature image, "Authorised Signatory".
 11. **Footer:** "This is a computer-generated document." and page X of Y.
@@ -392,7 +391,7 @@ On first start with an empty database, a 4-step wizard runs before anything else
 
 1. Create login (email + password).
 2. Company profile (name, GSTIN, state, address, logo).
-3. Bank account(s).
+3. Bank account(s). This step can be skipped; bank details are optional.
 4. Email settings. This step can be skipped.
 
 It then lands on the Dashboard with the seed services loaded.

@@ -44,13 +44,7 @@ describe('issue checklist', () => {
       total: 0,
       lines: [{ title: 'x', sacCode: '' }],
     });
-    expect(r.problems.map((p) => p.field)).toEqual([
-      'client',
-      'lines.0.sacCode',
-      'total',
-      'exchangeRate',
-      'bankAccount',
-    ]);
+    expect(r.problems.map((p) => p.field)).toEqual(['client', 'lines.0.sacCode', 'total', 'exchangeRate']);
   });
   it('lets non-taxable reimbursements go without a SAC code', () => {
     expect(
