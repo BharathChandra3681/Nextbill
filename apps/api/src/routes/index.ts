@@ -12,6 +12,7 @@ import { documentRoutes } from './documents';
 import { editorRoutes } from './editor';
 import { printRoutes } from './print';
 import { paymentRoutes } from './payments';
+import { emailRoutes } from './email';
 
 export async function registerRoutes(app: FastifyInstance) {
   await app.register(healthRoutes);
@@ -27,4 +28,5 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(editorRoutes);
   await app.register(printRoutes);
   await app.register(paymentRoutes);
+  await app.register(emailRoutes);
 }

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Copy, Download, MoreHorizontal, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Copy, Download, Mail, MoreHorizontal, Plus } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { toast } from 'sonner';
 import { DOC_LABELS, minorToDecimalString, parseMoney } from '@billing/shared';
@@ -18,7 +19,7 @@ import { TabBar } from '@/components/ui/tabs';
 import { ListToolbar } from '@/components/ListToolbar';
 import { StatusChips } from '@/components/StatusChips';
 import { downloadPdf } from './editor/IssuedActions';
-import { documentRowExtras } from './documents-extras';
+import { EmailDialog } from '@/components/EmailDialog';
 
 export type DocRow = {
   id: string;
@@ -56,6 +57,7 @@ export default function DocumentsPage() {
   });
   const tab = (list.params.tab ?? 'invoice') as Tab;
   const p = list.params;
+  const [emailFor, setEmailFor] = useState<string | null>(null);
 
   const duplicate = async (id: string) => {
     try {
@@ -255,9 +257,14 @@ export default function DocumentsPage() {
                         >
                           <Download className="size-3.5" /> Download PDF
                         </DropdownMenu.Item>
-                        {documentRowExtras.map((X, i) => (
-                          <X key={i} row={d} />
-                        ))}
+                        {d.status === 'issued' && (
+                          <DropdownMenu.Item
+                            className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 outline-none data-highlighted:bg-slate-100"
+                            onSelect={() => setEmailFor(d.id)}
+                          >
+                            <Mail className="size-3.5" /> Email
+                          </DropdownMenu.Item>
+                        )}
                         <DropdownMenu.Item
                           className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 outline-none data-highlighted:bg-slate-100"
                           onSelect={() => void duplicate(d.id)}
@@ -277,6 +284,14 @@ export default function DocumentsPage() {
           <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={list.onPage} />
         )}
       </Card>
+      {emailFor && (
+        <EmailDialog
+          documentId={emailFor}
+          kind="document"
+          open
+          onOpenChange={(o) => !o && setEmailFor(null)}
+        />
+      )}
     </>
   );
 }

@@ -99,7 +99,7 @@ export const SEED_TEMPLATES: Array<{
   {
     key: 'invoice',
     subject: 'Invoice {{doc_number}} from {{company_name}}',
-    body: `Dear {{contact_name}},\n\nPlease find attached invoice {{doc_number}} dated {{issue_date}} for {{total}}{{period}}, due on {{due_date}}.\n\nPayment details:\n{{bank_details}}\n\nThank you for your business.\n\n${SIGN_OFF}`,
+    body: `Dear {{contact_name}},\n\nPlease find attached invoice {{doc_number}} dated {{issue_date}} for {{total}}, due on {{due_date}}.\n\nPayment details:\n{{bank_details}}\n\nThank you for your business.\n\n${SIGN_OFF}`,
   },
   {
     key: 'quotation',

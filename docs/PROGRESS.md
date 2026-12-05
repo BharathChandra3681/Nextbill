@@ -80,7 +80,18 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
     Payments → a receipt → Receipt PDF. For USD: enter bank charges and INR credited to see the FX gain.
   - Tests cover all four payment acceptance items (TDS → paid; one payment → 3 invoices; $7,560 FX formula
     = ₹1,644.35 gain; advance then apply).
-- [ ] Phase 7 — Email
+- [x] Phase 7 — Email
+  - Built: EmailTransport interface with SmtpTransport (Nodemailer; GoDaddy defaults smtpout.secureserver.net:465
+    SSL / 587 STARTTLS) and FileTransport (.eml to storage/outbox — the default; EMAIL_MODE shown in the header).
+    SMTP password AES-256-GCM encrypted, write-only. "Send test email" shows the exact server error. Email dialog
+    pre-filled from templates + client (To/Cc, optional Bcc self), editable subject/body, PDF attached as
+    INV-2026-27-0001.pdf, optional timesheet CSV. email_log + document timeline ("Emailed to … on …").
+    Failures retry 3 times with exponential backoff via pg-boss, then show as failed (dashboard badge in Phase 9).
+    Daily reminder job at 10:00 Asia/Kolkata (days before/after due, once per invoice per day, client opt-out,
+    global switch), manual "Send reminder" button, templates editor with placeholder list, reminder settings.
+  - Test by hand: Settings → Email: fill From email → Send test email (file mode reports the .eml path);
+    open an issued invoice → Email → Send → see the timeline entry and the .eml in apps/api/storage/outbox.
+  - Open: SMTP delivery from the real GoDaddy mailbox needs the user's credentials and EMAIL_MODE=smtp.
 - [ ] Phase 8 — Staff augmentation extras and recurring
 - [ ] Phase 9 — Reports
 - [ ] Phase 10 — Hardening
