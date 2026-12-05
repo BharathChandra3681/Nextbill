@@ -1,11 +1,12 @@
-import { useState, type CSSProperties } from 'react';
+import { useContext, useState, type CSSProperties } from 'react';
+import { TimesheetDialog } from './TimesheetDialog';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, X } from 'lucide-react';
-import { formatMoney, type CurrencyInfo, type LineResult } from '@billing/shared';
+import { formatMoney, formatQty, timesheetTotal, type CurrencyInfo, type LineResult } from '@billing/shared';
 import { Autocomplete } from './Autocomplete';
 import { useEditApi } from './edit-api';
-import { PArea, PDate, PMoney, PQty, PSelect, PText, useEditable } from './fields';
+import { PArea, PDate, PMoney, PQty, PSelect, PText, ProblemsContext, useEditable } from './fields';
 import { formatPeriod, overtimeLine } from './format';
 import type { PaperLine } from './types';
 
@@ -45,7 +46,10 @@ export function LineRow({
   const canEdit = editable && Boolean(api);
   const sortable = useSortable({ id: line.key, disabled: !canEdit || isLast });
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const p = (field: string) => `lines.${index}.${field}`;
+  const problems = useContext(ProblemsContext);
+  const problemFor = (field: string) => problems[field];
   const set = canEdit ? (patch: Partial<PaperLine>) => api!.setLine(line.key, patch) : undefined;
   const reg = (field: string) => (el: HTMLElement | null) => api?.registerField(line.key, field, el);
 
@@ -216,6 +220,25 @@ export function LineRow({
                 aria-label="Overtime rate"
               />
             </label>
+            <button
+              type="button"
+              className="paper-chip"
+              tabIndex={-1}
+              onClick={() => setSheetOpen(true)}
+              data-field={p('timesheet')}
+              title={problemFor(p('timesheet'))}
+              style={problemFor(p('timesheet')) ? { background: '#fee2e2', color: '#b91c1c' } : undefined}
+            >
+              {line.timesheet.length
+                ? `Timesheet: ${line.timesheet.length} days · ${formatQty(String(timesheetTotal(line.timesheet.map((t) => t.hours)) / 100))} h`
+                : '+ Timesheet'}
+            </button>
+            <TimesheetDialog
+              line={line}
+              open={sheetOpen}
+              onOpenChange={setSheetOpen}
+              onSave={(rows, quantity) => set!({ timesheet: rows, ...(quantity ? { quantity } : {}) })}
+            />
             <label>
               Less{' '}
               <PQty

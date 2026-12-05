@@ -1,6 +1,11 @@
 import { useState, type ComponentType } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { BellRing, Mail } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { BellRing, Mail, Repeat } from 'lucide-react';
+import { toast } from 'sonner';
+import { errorText } from '@/lib/form';
+import { fmtDate } from '@/lib/utils';
+import { Field, Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { api } from '@/lib/api';
 import { fmtDateTime } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -71,5 +76,77 @@ function Timeline({ view }: Props) {
   );
 }
 
+type Schedule = { id: string; dayOfMonth: number; nextRunDate: string; isActive: boolean };
+
+function Recurring({ doc, view }: Props) {
+  const qc = useQueryClient();
+  const id = view.document.id;
+  const { data: schedule } = useQuery({
+    queryKey: ['recurring', id],
+    queryFn: () => api.get<Schedule | null>(`/api/documents/${id}/recurring`),
+    enabled: doc.docType === 'invoice',
+  });
+  const [open, setOpen] = useState(false);
+  const [day, setDay] = useState(1);
+  if (doc.docType !== 'invoice' || doc.status !== 'issued') return null;
+  const refresh = () => qc.invalidateQueries({ queryKey: ['recurring', id] });
+  const create = async () => {
+    try {
+      await api.post(`/api/documents/${id}/recurring`, { dayOfMonth: day });
+      await refresh();
+      setOpen(false);
+      toast.success('Recurring drafts scheduled');
+    } catch (err) {
+      toast.error(errorText(err));
+    }
+  };
+  const toggle = async (s: Schedule) => {
+    await api.put(`/api/recurring/${s.id}`, { isActive: !s.isActive, dayOfMonth: s.dayOfMonth });
+    await refresh();
+  };
+  if (schedule && schedule.isActive)
+    return (
+      <div className="rounded-md border border-violet-200 bg-violet-50 p-2.5 text-xs text-violet-900 lg:w-full">
+        <div className="flex items-center gap-1 font-medium">
+          <Repeat className="size-3.5" /> Recurring monthly on day {schedule.dayOfMonth}
+        </div>
+        <div>Next draft: {fmtDate(schedule.nextRunDate)} (never issued automatically)</div>
+        <button className="mt-1 text-violet-700 underline" onClick={() => void toggle(schedule)}>
+          Pause
+        </button>
+      </div>
+    );
+  return (
+    <>
+      <Button variant="outline" onClick={() => (schedule ? void toggle(schedule) : setOpen(true))}>
+        <Repeat /> {schedule ? 'Resume recurring' : 'Make recurring'}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          title="Make recurring"
+          description="Every month a new draft is created from this invoice: same client, project, lines and rates, with the previous month as the period. Staff-augmentation hours are cleared so you type in the new month's hours. Nothing is issued automatically."
+        >
+          <Field label="Create the draft on day" hint="Day of the month (1–31)">
+            <Input
+              type="number"
+              min={1}
+              max={31}
+              value={day}
+              onChange={(e) => setDay(Number(e.target.value))}
+              className="w-24"
+            />
+          </Field>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={create}>Schedule</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 /** Extra controls for issued documents. */
-export const issuedExtras: Array<ComponentType<Props>> = [EmailButtons, Timeline];
+export const issuedExtras: Array<ComponentType<Props>> = [EmailButtons, Recurring, Timeline];

@@ -26,6 +26,7 @@ import {
 } from './blocks';
 import { LineRow, TableHead } from './LineRow';
 import { isBlank } from './convert';
+import { AnnexurePages, annexurePages } from './Annexure';
 import type { PaperContext, PaperDoc } from './types';
 import { ReceiptHead, ReceiptParties, ReceiptRow, ReceiptSummary, type ReceiptData } from './receipt';
 
@@ -168,7 +169,17 @@ export function InvoicePaper({
   useEffect(() => () => observer.current?.disconnect(), []);
 
   const { pages, used, headFirst } = paginate(order, layout, isRowId);
-  const totalPages = pages.length + extraPageCount;
+  const annex = receipt ? [] : annexurePages(lines.filter((l) => !isBlank(l)));
+  const totalPages = pages.length + annex.length + extraPageCount;
+  const annexure = annex.length ? (
+    <AnnexurePages
+      doc={doc}
+      clientName={ctx.client?.displayName ?? ''}
+      pages={annex}
+      first={pages.length + 1}
+      total={totalPages}
+    />
+  ) : null;
   const pageOf = new Map<string, number>();
   pages.forEach((ids, i) => ids.forEach((id) => pageOf.set(id, i)));
 
@@ -315,7 +326,8 @@ export function InvoicePaper({
             {pi === 0 && <div ref={capRefCb} className="paper-capacity" />}
           </div>
         ))}
-        {extraPages?.(totalPages, pages.length + 1)}
+        {annexure}
+        {extraPages?.(totalPages, pages.length + annex.length + 1)}
       </>
     );
   } else {
@@ -389,9 +401,16 @@ export function InvoicePaper({
         ) : (
           children
         )}
-        {extraPages && <div style={{ margin: '0 -12mm' }}>{extraPages(totalPages, pages.length + 1)}</div>}
       </div>
     );
+    if (annexure || extraPages)
+      body = (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8mm' }}>
+          {body}
+          {annexure}
+          {extraPages?.(totalPages, pages.length + annex.length + 1)}
+        </div>
+      );
   }
 
   return (

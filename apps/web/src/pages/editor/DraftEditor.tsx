@@ -176,6 +176,8 @@ export function DraftEditor({
       sacCode: l.sacCode,
       isTaxable: l.isTaxable,
       lineKind: l.lineKind,
+      quantity: l.quantity || '0',
+      timesheetHours: l.timesheet.map((t) => t.hours),
     })),
   });
   // Problem paths use positions among real lines; editor lines keep the same order with the blank last.

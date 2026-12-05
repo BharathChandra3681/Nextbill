@@ -92,6 +92,17 @@ Tracks the build phases from docs/SPEC.md → "Build phases for Claude Code".
   - Test by hand: Settings → Email: fill From email → Send test email (file mode reports the .eml path);
     open an issued invoice → Email → Send → see the timeline entry and the .eml in apps/api/storage/outbox.
   - Open: SMTP delivery from the real GoDaddy mailbox needs the user's credentials and EMAIL_MODE=smtp.
-- [ ] Phase 8 — Staff augmentation extras and recurring
+- [x] Phase 8 — Staff augmentation extras and recurring
+  - Built: timesheet editor on staff-augmentation lines (type day by day, or paste rows from Excel/CSV —
+    tab/semicolon/comma, YYYY-MM-DD or DD/MM/YYYY — with "Save and set quantity to total"); total must equal
+    the line quantity (Issue blocker, in the editor checklist and on the server); prints as "Annexure A —
+    Timesheet" pages after the invoice with continued "Page X of Y". Rate-card cap warning and "differs from
+    rate card" hint (non-blocking). Recurring schedules: "Make recurring" on an issued invoice (day of month),
+    daily pg-boss job at 06:00 India time creates review-only drafts (same client/project/lines/rates,
+    previous calendar month as the period, staff-aug quantities and timesheets cleared), pause/resume,
+    dashboard card "N recurring drafts waiting for review".
+  - Test by hand: draft with a Staff line → "+ Timesheet" → paste rows → Save and set quantity → Issue → PDF
+    page 2 is the annexure. On an issued invoice: Make recurring. POST /api/recurring/run {"today":"2027-01-01"}
+    triggers the job immediately.
 - [ ] Phase 9 — Reports
 - [ ] Phase 10 — Hardening

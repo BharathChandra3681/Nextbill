@@ -153,7 +153,22 @@ export async function issueDocument(id: string): Promise<DocumentRow> {
     const [bank] = doc.bankAccountId
       ? await tx.select().from(bankAccounts).where(eq(bankAccounts.id, doc.bankAccountId))
       : [];
-    const lines = await tx.select().from(documentLines).where(eq(documentLines.documentId, id));
+    const lines = await tx
+      .select()
+      .from(documentLines)
+      .where(eq(documentLines.documentId, id))
+      .orderBy(asc(documentLines.position));
+    const sheets = lines.length
+      ? await tx
+          .select()
+          .from(timesheetEntries)
+          .where(
+            inArray(
+              timesheetEntries.documentLineId,
+              lines.map((l) => l.id),
+            ),
+          )
+      : [];
     const { problems } = issueProblems({
       clientId: client?.id ?? null,
       clientKind: client?.kind ?? null,
@@ -168,6 +183,8 @@ export async function issueDocument(id: string): Promise<DocumentRow> {
         sacCode: l.sacCode,
         isTaxable: l.isTaxable,
         lineKind: l.lineKind,
+        quantity: l.quantity,
+        timesheetHours: sheets.filter((t) => t.documentLineId === l.id).map((t) => t.hours),
       })),
     });
     if (doc.docType === 'credit_note' && !doc.relatedDocumentId)

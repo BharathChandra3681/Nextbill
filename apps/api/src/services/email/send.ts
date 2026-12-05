@@ -200,17 +200,15 @@ export async function sendTestEmail() {
       subject: 'Billing app: test email',
       text: `This is a test email from the billing app, sent ${longDate(new Date().toISOString().slice(0, 10))}.\nIf you can read this, email sending works.`,
     });
-    await db
-      .insert(emailLog)
-      .values({
-        kind: 'test',
-        to: [to],
-        subject: 'Billing app: test email',
-        status: 'sent',
-        attempts: 1,
-        messageId: r.messageId,
-        sentAt: new Date(),
-      });
+    await db.insert(emailLog).values({
+      kind: 'test',
+      to: [to],
+      subject: 'Billing app: test email',
+      status: 'sent',
+      attempts: 1,
+      messageId: r.messageId,
+      sentAt: new Date(),
+    });
     return transport.name === 'file'
       ? `Test mode (EMAIL_MODE=file): the message was written to ${r.location}`
       : `Sent to ${to}. Check the inbox. (Message-ID ${r.messageId})`;
