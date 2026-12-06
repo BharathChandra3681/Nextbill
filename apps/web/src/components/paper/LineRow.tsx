@@ -3,7 +3,15 @@ import { TimesheetDialog } from './TimesheetDialog';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, X } from 'lucide-react';
-import { formatMoney, formatQty, timesheetTotal, type CurrencyInfo, type LineResult } from '@billing/shared';
+import {
+  formatMoney,
+  formatQty,
+  isFixedStaffLine,
+  periodLength,
+  timesheetTotal,
+  type CurrencyInfo,
+  type LineResult,
+} from '@billing/shared';
 import { Autocomplete } from './Autocomplete';
 import { useEditApi } from './edit-api';
 import { PArea, PDate, PMoney, PQty, PSelect, PText, ProblemsContext, useEditable } from './fields';
@@ -17,6 +25,20 @@ const UNIT_OPTIONS = [
   { value: 'fixed', label: 'fixed' },
   { value: 'item', label: 'item' },
 ];
+const STAFF_BILLING_OPTIONS = [
+  { value: 'time', label: 'By time (hrs / days / months)' },
+  { value: 'fixed', label: 'Fixed fee for a timeline' },
+];
+/** Switching a staff line to a fixed fee: one unit for the whole timeline, no overtime, leave or timesheet. */
+const FIXED_STAFF_PATCH: Partial<PaperLine> = {
+  unit: 'fixed',
+  quantity: '1',
+  otQuantity: '',
+  otRateMinor: null,
+  deductionQuantity: '',
+  deductionNote: '',
+  timesheet: [],
+};
 const KIND_OPTIONS = [
   { value: 'service', label: 'Service' },
   { value: 'staff_aug', label: 'Staff' },
@@ -62,6 +84,8 @@ export function LineRow({
   };
 
   const period = formatPeriod(line.periodStart, line.periodEnd);
+  const fixedStaff = isFixedStaffLine(line);
+  const timelineLength = fixedStaff ? periodLength(line.periodStart, line.periodEnd) : null;
   const ot = overtimeLine(line, currency);
   const hints = canEdit ? api!.lineHints(line) : [];
   const blankNext = canEdit && isLast;
@@ -180,88 +204,114 @@ export function LineRow({
               />
             </label>
             <label>
-              Period{' '}
+              Billing{' '}
+              <PSelect
+                value={fixedStaff ? 'fixed' : 'time'}
+                onChange={(v) => set!(v === 'fixed' ? FIXED_STAFF_PATCH : { unit: 'hour' })}
+                options={STAFF_BILLING_OPTIONS}
+                className="inline"
+                tabIndex={-1}
+                aria-label="Staff billing"
+              />
+            </label>
+            <label
+              data-field={p('period')}
+              title={problemFor(p('period'))}
+              style={problemFor(p('period')) ? { background: '#fee2e2', color: '#b91c1c' } : undefined}
+            >
+              {fixedStaff ? 'Timeline' : 'Period'}{' '}
               <PDate
                 value={line.periodStart}
                 onChange={(v) => set!({ periodStart: v })}
-                aria-label="Period start"
+                aria-label={fixedStaff ? 'Timeline start' : 'Period start'}
                 tabIndex={-1}
               />
               –
               <PDate
                 value={line.periodEnd}
                 onChange={(v) => set!({ periodEnd: v })}
-                aria-label="Period end"
+                aria-label={fixedStaff ? 'Timeline end' : 'Period end'}
                 tabIndex={-1}
               />
+              {timelineLength && <span className="muted"> ({timelineLength})</span>}
             </label>
-            <label>
-              OT{' '}
-              <PQty
-                value={line.otQuantity}
-                onChange={(v) => set!({ otQuantity: v })}
-                placeholder="0"
-                className="inline"
-                style={{ width: '9mm' }}
-                tabIndex={-1}
-                aria-label="Overtime quantity"
-              />{' '}
-              ×
-              <PMoney
-                value={line.otRateMinor}
-                onChange={(v) => set!({ otRateMinor: v })}
-                currency={currency}
-                showSymbol={false}
-                placeholder="rate"
-                className="inline"
-                style={{ width: '14mm' }}
-                tabIndex={-1}
-                aria-label="Overtime rate"
-              />
-            </label>
-            <button
-              type="button"
-              className="paper-chip"
-              tabIndex={-1}
-              onClick={() => setSheetOpen(true)}
-              data-field={p('timesheet')}
-              title={problemFor(p('timesheet'))}
-              style={problemFor(p('timesheet')) ? { background: '#fee2e2', color: '#b91c1c' } : undefined}
-            >
-              {line.timesheet.length
-                ? `Timesheet: ${line.timesheet.length} days · ${formatQty(String(timesheetTotal(line.timesheet.map((t) => t.hours)) / 100))} h`
-                : '+ Timesheet'}
-            </button>
-            <TimesheetDialog
-              line={line}
-              open={sheetOpen}
-              onOpenChange={setSheetOpen}
-              onSave={(rows, quantity) => set!({ timesheet: rows, ...(quantity ? { quantity } : {}) })}
-            />
-            <label>
-              Less{' '}
-              <PQty
-                value={line.deductionQuantity}
-                onChange={(v) => set!({ deductionQuantity: v })}
-                placeholder="0"
-                className="inline"
-                style={{ width: '9mm' }}
-                tabIndex={-1}
-                aria-label="Deduction quantity"
-              />
-              <PText
-                value={line.deductionNote}
-                onChange={(v) => set!({ deductionNote: v })}
-                placeholder="e.g. Leave"
-                className="inline"
-                style={{ width: '18mm' }}
-                tabIndex={-1}
-                aria-label="Deduction note"
-              />
-            </label>
+            {!fixedStaff && (
+              <>
+                <label>
+                  OT{' '}
+                  <PQty
+                    value={line.otQuantity}
+                    onChange={(v) => set!({ otQuantity: v })}
+                    placeholder="0"
+                    className="inline"
+                    style={{ width: '9mm' }}
+                    tabIndex={-1}
+                    aria-label="Overtime quantity"
+                  />{' '}
+                  ×
+                  <PMoney
+                    value={line.otRateMinor}
+                    onChange={(v) => set!({ otRateMinor: v })}
+                    currency={currency}
+                    showSymbol={false}
+                    placeholder="rate"
+                    className="inline"
+                    style={{ width: '14mm' }}
+                    tabIndex={-1}
+                    aria-label="Overtime rate"
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="paper-chip"
+                  tabIndex={-1}
+                  onClick={() => setSheetOpen(true)}
+                  data-field={p('timesheet')}
+                  title={problemFor(p('timesheet'))}
+                  style={problemFor(p('timesheet')) ? { background: '#fee2e2', color: '#b91c1c' } : undefined}
+                >
+                  {line.timesheet.length
+                    ? `Timesheet: ${line.timesheet.length} days · ${formatQty(String(timesheetTotal(line.timesheet.map((t) => t.hours)) / 100))} h`
+                    : '+ Timesheet'}
+                </button>
+                <TimesheetDialog
+                  line={line}
+                  open={sheetOpen}
+                  onOpenChange={setSheetOpen}
+                  onSave={(rows, quantity) => set!({ timesheet: rows, ...(quantity ? { quantity } : {}) })}
+                />
+                <label>
+                  Less{' '}
+                  <PQty
+                    value={line.deductionQuantity}
+                    onChange={(v) => set!({ deductionQuantity: v })}
+                    placeholder="0"
+                    className="inline"
+                    style={{ width: '9mm' }}
+                    tabIndex={-1}
+                    aria-label="Deduction quantity"
+                  />
+                  <PText
+                    value={line.deductionNote}
+                    onChange={(v) => set!({ deductionNote: v })}
+                    placeholder="e.g. Leave"
+                    className="inline"
+                    style={{ width: '18mm' }}
+                    tabIndex={-1}
+                    aria-label="Deduction note"
+                  />
+                </label>
+              </>
+            )}
           </div>
         )}
-        {line.lineKind === 'staff_aug' && !canEdit && (
+        {line.lineKind === 'staff_aug' && !canEdit && fixedStaff && period && (
+          <div className="paper-line-sub">
+            Timeline: {period}
+            {timelineLength ? ` (${timelineLength})` : ''} · Fixed fee
+          </div>
+        )}
+        {line.lineKind === 'staff_aug' && !canEdit && !fixedStaff && (
           <>
             {period && <div className="paper-line-sub">{period}</div>}
             {ot && <div className="paper-line-sub">{ot}</div>}
@@ -381,7 +431,16 @@ export function LineRow({
       />
       <PSelect
         value={line.unit}
-        onChange={set && ((v) => set({ unit: v }))}
+        onChange={
+          set &&
+          ((v) =>
+            // A staff line set to "fixed" here becomes a fixed-fee line (no hidden overtime/leave left over).
+            set(
+              line.lineKind === 'staff_aug' && v === 'fixed'
+                ? { ...FIXED_STAFF_PATCH, quantity: line.quantity || '1' }
+                : { unit: v },
+            ))
+        }
         options={UNIT_OPTIONS}
         tabIndex={-1}
         aria-label={`Line ${index + 1} unit`}

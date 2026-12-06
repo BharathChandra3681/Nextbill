@@ -134,6 +134,38 @@ describe('recurring drafts', () => {
     expect((await c.get('/api/documents?tab=drafts&recurring=true')).json().items).toHaveLength(1);
   });
 
+  it('fixed-fee staff lines need a timeline and keep their fee in monthly drafts', async () => {
+    const fixed = (timeline: boolean) => ({
+      lineKind: 'staff_aug',
+      title: 'Dedicated developer (monthly retainer)',
+      resourceName: 'Priya K.',
+      quantity: '1',
+      unit: 'fixed',
+      rateMinor: 600000,
+      sacCode: '998314',
+      ...(timeline ? { periodStart: '2026-11-01', periodEnd: '2026-11-30' } : {}),
+    });
+    const bad = await issued([fixed(false)]);
+    expect(bad.res.statusCode).toBe(400);
+    expect(bad.res.json().fields).toHaveProperty(['lines.0.period']);
+
+    const { id, res } = await issued([fixed(true)]);
+    expect(res.statusCode).toBe(200);
+    expect(res.json().document.totalMinor).toBe(600000);
+    await c.post(`/api/documents/${id}/recurring`, { dayOfMonth: 1 });
+    const r = (await c.post('/api/recurring/run', { today: '2027-01-01' })).json();
+    const draft = (await c.get(`/api/documents/${r.created[0]}`)).json();
+    expect(draft.lines[0]).toMatchObject({
+      lineKind: 'staff_aug',
+      unit: 'fixed',
+      quantity: '1.00',
+      rateMinor: 600000,
+      periodStart: '2026-12-01',
+      periodEnd: '2026-12-31',
+    });
+    expect(draft.document.totalMinor).toBe(600000);
+  });
+
   it('pauses and stops schedules', async () => {
     const { id } = await issued([staffLine('10')]);
     const s = (await c.post(`/api/documents/${id}/recurring`, { dayOfMonth: 5 })).json();

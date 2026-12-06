@@ -6,6 +6,7 @@ export * from './totals';
 export * from './words';
 export * from './numbering';
 export * from './issue';
+export * from './period';
 export * from './schemas/common';
 export * from './schemas/auth';
 export * from './schemas/company';

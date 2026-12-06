@@ -283,12 +283,13 @@ Every billing type uses the same editor and the same `document_lines` table. The
 
 ### Staff augmentation details
 
-- **Rate card:** per client, optionally per project. Holds role, unit (hour/day/month), rate, currency, overtime rate, and an optional cap per period. Picking the role in the editor fills these in. Rates can be overridden per line, and the editor shows a small "differs from rate card" hint when they are.
+- **Rate card:** per client, optionally per project. Holds role, unit (hour/day/month, or fixed fee), rate, currency, overtime rate, and an optional cap per period. Picking the role in the editor fills these in. Rates can be overridden per line, and the editor shows a small "differs from rate card" hint when they are.
 - **Line layout on paper:**
   - Title line: role and resource name
   - Second line: period
   - Third line, only when used: overtime and deductions ("Overtime 6 hrs × $60; Leave −1 day")
 - **Cap:** if hours exceed `max_units_per_period`, the editor shows a warning but does not block.
+- **Fixed-fee staff lines:** a staff line's "Billing" switch chooses *By time* (hours/days/months × rate, with overtime, leave and timesheet) or *Fixed fee for a timeline*. A fixed-fee line is stored as `line_kind = staff_aug`, `unit = fixed`, quantity 1, rate = the fee; overtime, deductions and timesheet are cleared and hidden. Its period is shown as a **timeline** (start → end) and is required before Issue. On paper the second line reads "Timeline: 1 Nov 2026 – 31 Jan 2027 (3 months) · Fixed fee"; the length is whole months when the timeline runs from a date to the day before the same date N months later, otherwise days. Any line whose end date is before its start date blocks Issue. Rate-card roles can have unit "fixed fee"; picking one fills quantity 1. Recurring drafts keep a fixed-fee line's quantity and move its timeline to the previous month like other staff lines.
 - **Timesheet annexure:** day-wise hours can be typed or pasted from Excel/CSV (date, hours, note). They print as page 2+, titled "Annexure A — Timesheet", with a total that must equal the line quantity.
 
 ### Recurring drafts
@@ -297,7 +298,7 @@ For retainers and staff augmentation, "Make recurring" on any issued invoice cre
 
 - same client, project, lines and rates
 - period set to the previous calendar month
-- for staff augmentation, quantities cleared so the hours must be typed in
+- for time-based staff augmentation, quantities cleared so the hours must be typed in (fixed-fee staff lines keep their fee)
 
 It never issues automatically. The dashboard shows "3 recurring drafts waiting for review".
 

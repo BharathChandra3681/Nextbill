@@ -160,7 +160,7 @@ export const rateCardSchema = z.object({
   projectId: uuid.nullable().optional(),
   roleName: z.string().trim().min(1, 'Role is required'),
   serviceId: uuid.nullable().optional(),
-  unit: z.enum(['hour', 'day', 'month']),
+  unit: z.enum(['hour', 'day', 'month', 'fixed']),
   rateMinor: nonNegMinor,
   currency: currencyCode,
   overtimeRateMinor: nonNegMinor.nullable().optional(),

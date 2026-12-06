@@ -9,7 +9,9 @@ export function lineHintsFor(line: PaperLine, rateCards: RateCard[], currency: C
   if (!rc) return [];
   const hints: string[] = [];
   if (rc.currency === currency.code && line.rateMinor !== rc.rateMinor)
-    hints.push(`Differs from rate card (${formatMoney(rc.rateMinor, currency)} / ${rc.unit})`);
+    hints.push(
+      `Differs from rate card (${formatMoney(rc.rateMinor, currency)}${rc.unit === 'fixed' ? ' fixed fee' : ` / ${rc.unit}`})`,
+    );
   if (
     rc.currency === currency.code &&
     line.otRateMinor !== null &&
@@ -18,7 +20,7 @@ export function lineHintsFor(line: PaperLine, rateCards: RateCard[], currency: C
     line.otQuantity
   )
     hints.push(`Overtime rate differs from rate card (${formatMoney(rc.overtimeRateMinor, currency)})`);
-  if (rc.maxUnitsPerPeriod && line.quantity && /^\d+(\.\d+)?$/.test(line.quantity)) {
+  if (rc.unit !== 'fixed' && rc.maxUnitsPerPeriod && line.quantity && /^\d+(\.\d+)?$/.test(line.quantity)) {
     const total = new Decimal(line.quantity).plus(
       line.otQuantity && /^\d+(\.\d+)?$/.test(line.otQuantity) ? line.otQuantity : 0,
     );

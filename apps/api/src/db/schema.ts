@@ -258,7 +258,7 @@ export const rateCards = pgTable('rate_cards', {
   projectId: uuid('project_id').references(() => projects.id),
   roleName: text('role_name').notNull(),
   serviceId: uuid('service_id').references(() => services.id),
-  unit: text('unit', { enum: ['hour', 'day', 'month'] })
+  unit: text('unit', { enum: ['hour', 'day', 'month', 'fixed'] })
     .notNull()
     .default('hour'),
   rateMinor: money('rate_minor').notNull(),

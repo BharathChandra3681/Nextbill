@@ -154,7 +154,7 @@ export type RateCard = {
   serviceName?: string | null;
   sacCode?: string | null;
   gstRate?: string | null;
-  unit: 'hour' | 'day' | 'month';
+  unit: 'hour' | 'day' | 'month' | 'fixed';
   rateMinor: number;
   currency: string;
   overtimeRateMinor: number | null;

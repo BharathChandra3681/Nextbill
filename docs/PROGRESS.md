@@ -182,3 +182,7 @@ Automated: `pnpm test` (125 unit/API tests) and `pnpm test:e2e` (14 browser test
   optional: invoices/proformas start without one unless the client has its own payment terms; quotations keep
   "Valid until" = 30 days; copies and recurring drafts follow the same rule. New email placeholder {{due_on}}.
   The company-wide default payment terms setting was removed from the UI (column kept, unused).
+- Fixed-fee staff augmentation (06 Dec 2026): staff lines have a "Billing" switch (by time / fixed fee for a
+  timeline). Fixed fee = unit `fixed`, qty 1, timeline start–end required at Issue and printed with its length
+  ("3 months"). Rate-card roles can be fixed fee. Line end-before-start blocks Issue. No migration needed
+  (rate_cards.unit is text). The line-description list now opens on focus.

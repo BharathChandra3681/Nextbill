@@ -94,6 +94,7 @@ export function RateCardForm({
               <option value="hour">Hour</option>
               <option value="day">Day</option>
               <option value="month">Month</option>
+              <option value="fixed">Fixed fee (for a timeline)</option>
             </Select>
           </Field>
           <Field label="Currency" error={e.currency?.message}>

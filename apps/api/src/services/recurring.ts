@@ -96,8 +96,8 @@ export async function runRecurring(today = indiaToday()): Promise<string[]> {
           lineKind: l.lineKind === 'milestone' ? 'service' : l.lineKind,
           periodStart: l.periodStart || l.lineKind === 'staff_aug' ? period.start : l.periodStart,
           periodEnd: l.periodEnd || l.lineKind === 'staff_aug' ? period.end : l.periodEnd,
-          // Staff augmentation hours must be typed in for the new month.
-          quantity: l.lineKind === 'staff_aug' ? '0' : l.quantity,
+          // Time-based staff lines start at 0 for the new month; fixed-fee staff lines keep their quantity.
+          quantity: l.lineKind === 'staff_aug' && l.unit !== 'fixed' ? '0' : l.quantity,
           otQuantity: l.lineKind === 'staff_aug' ? null : l.otQuantity,
           deductionQuantity: l.lineKind === 'staff_aug' ? null : l.deductionQuantity,
           timesheet: [],

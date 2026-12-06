@@ -111,7 +111,8 @@ export function applyOption(
       isTaxable: true,
       unit: r.unit,
       rateMinor: r.rateMinor,
-      otRateMinor: r.overtimeRateMinor,
+      otRateMinor: r.unit === 'fixed' ? null : r.overtimeRateMinor,
+      ...(r.unit === 'fixed' ? { quantity: '1', otQuantity: '', deductionQuantity: '', timesheet: [] } : {}),
       periodStart: line.periodStart ?? period.start,
       periodEnd: line.periodEnd ?? period.end,
     };

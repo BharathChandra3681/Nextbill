@@ -1,4 +1,6 @@
 /** Validation before Issue (docs/SPEC.md → Business rules → Validation before Issue). */
+import { isFixedStaffLine } from './period';
+
 export type IssueCheckInput = {
   clientId?: string | null;
   clientKind?: 'domestic' | 'foreign' | null;
@@ -14,6 +16,9 @@ export type IssueCheckInput = {
     isTaxable?: boolean;
     lineKind?: string;
     quantity?: string | null;
+    unit?: string | null;
+    periodStart?: string | null;
+    periodEnd?: string | null;
     timesheetHours?: string[];
   }>;
 };
@@ -41,6 +46,16 @@ export function issueProblems(doc: IssueCheckInput): { problems: IssueProblem[];
     const needsSac = !(l.lineKind === 'reimbursement' && l.isTaxable === false);
     if (needsSac && !l.sacCode?.trim())
       problems.push({ field: `lines.${i}.sacCode`, message: `Line ${i + 1} needs a SAC code` });
+    if (isFixedStaffLine(l) && (!l.periodStart || !l.periodEnd))
+      problems.push({
+        field: `lines.${i}.period`,
+        message: `Line ${i + 1}: a fixed-fee staff line needs its timeline (start and end dates)`,
+      });
+    if (l.periodStart && l.periodEnd && l.periodEnd < l.periodStart)
+      problems.push({
+        field: `lines.${i}.period`,
+        message: `Line ${i + 1}: the end date is before the start date`,
+      });
     if (l.timesheetHours && l.timesheetHours.length > 0) {
       const total = timesheetTotal(l.timesheetHours);
       const qty = hundredths(l.quantity ?? '0');
