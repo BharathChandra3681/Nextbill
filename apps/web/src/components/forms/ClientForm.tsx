@@ -36,7 +36,7 @@ export function ClientForm({ client, onDone }: { client?: Client | null; onDone:
     remindersEnabled: client?.remindersEnabled ?? true,
     isActive: client?.isActive ?? true,
   });
-  const { register, handleSubmit, formState, watch, setValue } = form;
+  const { register, handleSubmit, formState, watch, setValue, clearErrors } = form;
   const e = formState.errors;
   const kind = watch('kind');
   const gstin = watch('gstin');
@@ -50,39 +50,68 @@ export function ClientForm({ client, onDone }: { client?: Client | null; onDone:
     }
   }, [gstin, kind, setValue]);
 
-  useEffect(() => {
-    if (client) return;
-    if (kind === 'foreign') {
-      setValue('countryCode', '');
+  /**
+   * Switching Indian ↔ Foreign clears the fields the other kind uses. They are hidden after the switch,
+   * and a leftover value (e.g. a GSTIN typed before choosing Foreign) would otherwise block saving
+   * with an error nobody can see.
+   */
+  const switchKind = (next: 'domestic' | 'foreign') => {
+    if (next === 'foreign') {
+      setValue('gstin', '');
+      setValue('pan', '');
+      setValue('stateCode', '');
+      if (watch('countryCode') === 'IN') setValue('countryCode', '');
     } else {
+      setValue('stateName', '');
       setValue('countryCode', 'IN');
       setValue('defaultCurrency', 'INR');
     }
-  }, [kind, client, setValue]);
+    clearErrors(['gstin', 'pan', 'stateCode', 'stateName', 'countryCode', 'taxId']);
+  };
 
-  const onSubmit = handleSubmit(async (values) => {
-    try {
-      const saved = client
-        ? await api.put<Client>(`/api/clients/${client.id}`, values)
-        : await api.post<Client>('/api/clients', values);
-      await qc.invalidateQueries({ queryKey: ['clients'] });
-      await qc.invalidateQueries({ queryKey: ['client', saved.id] });
-      toast.success('Client saved');
-      onDone(saved);
-    } catch (err) {
-      applyServerErrors(form, err);
-    }
-  });
+  const onSubmit = handleSubmit(
+    async (values) => {
+      try {
+        const saved = client
+          ? await api.put<Client>(`/api/clients/${client.id}`, values)
+          : await api.post<Client>('/api/clients', values);
+        await qc.invalidateQueries({ queryKey: ['clients'] });
+        await qc.invalidateQueries({ queryKey: ['client', saved.id] });
+        toast.success('Client saved');
+        onDone(saved);
+      } catch (err) {
+        applyServerErrors(form, err);
+      }
+    },
+    (errors) => {
+      // Never fail silently: list every problem, including any on a field that is not on screen.
+      const messages = Object.values(errors)
+        .map((er) => er?.message)
+        .filter((m): m is string => typeof m === 'string' && m.length > 0);
+      toast.error(messages.length ? `Could not save: ${messages.join(' · ')}` : 'Could not save the client');
+    },
+  );
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="flex gap-4">
         <label className="flex items-center gap-2 text-sm">
-          <input type="radio" value="domestic" {...register('kind')} className="accent-brand-600" /> Indian
-          (domestic)
+          <input
+            type="radio"
+            value="domestic"
+            {...register('kind', { onChange: () => switchKind('domestic') })}
+            className="accent-brand-600"
+          />{' '}
+          Indian (domestic)
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="radio" value="foreign" {...register('kind')} className="accent-brand-600" /> Foreign
+          <input
+            type="radio"
+            value="foreign"
+            {...register('kind', { onChange: () => switchKind('foreign') })}
+            className="accent-brand-600"
+          />{' '}
+          Foreign
         </label>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
