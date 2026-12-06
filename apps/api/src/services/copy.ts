@@ -1,14 +1,29 @@
 import { DOC_LABELS, type DocType } from '@billing/shared';
+import { eq } from 'drizzle-orm';
 import { db } from '../db/client';
+import { clients } from '../db/schema';
 import { HttpError, conflict } from '../lib/errors';
 import { logActivity } from './activity';
 import { loadDocument, saveDraft } from './documents';
 import { draftFromDb } from './issue';
-import { getCompany } from './settings';
 
 function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Due dates are optional. Quotations are valid for 30 days; invoices and proformas get a due date
+ * only when the client has its own payment terms; credit notes never have one.
+ */
+export function dueDateFor(
+  docType: DocType,
+  issueDate: string,
+  clientTermsDays: number | null,
+): string | null {
+  const days = docType === 'quotation' ? 30 : docType === 'credit_note' ? null : clientTermsDays;
+  if (days == null) return null;
+  return new Date(Date.parse(`${issueDate}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 }
 
 /**
@@ -27,18 +42,19 @@ export async function copyDocument(
   if (mode === 'credit_note' && (src.docType !== 'invoice' || src.status !== 'issued'))
     throw conflict('Credit notes are created from issued invoices');
   const draft = await draftFromDb(sourceId);
-  const company = await getCompany();
   const issueDate = today();
   const docType: DocType =
     mode === 'duplicate' ? src.docType : mode === 'convert' ? 'invoice' : 'credit_note';
-  const terms = (company?.defaultPaymentTermsDays ?? 15) * 86400000;
-  const due = new Date(Date.parse(issueDate) + terms).toISOString().slice(0, 10);
+  const [client] = draft.clientId
+    ? await db.select({ terms: clients.paymentTermsDays }).from(clients).where(eq(clients.id, draft.clientId))
+    : [];
+  const due = dueDateFor(docType, issueDate, client?.terms ?? null);
   return db.transaction(async (tx) => {
     const id = await saveDraft(tx, null, {
       ...draft,
       docType,
       issueDate,
-      dueDate: docType === 'credit_note' ? null : due,
+      dueDate: due,
       relatedDocumentId:
         mode === 'duplicate' ? (src.docType === 'credit_note' ? src.relatedDocumentId : null) : sourceId,
       reference: mode === 'credit_note' ? `Against ${src.number}` : draft.reference,

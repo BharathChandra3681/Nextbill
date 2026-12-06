@@ -210,6 +210,12 @@
 .paper-details dt {
   color: var(--muted);
 }
+/* Rows that only appear while editing (never printed) */
+.paper-details dt.paper-editonly {
+  font-style: italic;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.6mm;
+}
 .paper-details dd {
   margin: 0;
   font-weight: 500;

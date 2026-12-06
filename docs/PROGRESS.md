@@ -177,3 +177,8 @@ Automated: `pnpm test` (125 unit/API tests) and `pnpm test:e2e` (14 browser test
 - Clients can be in any country (full ISO list via Intl.DisplayNames; Europe listed first). The client's
   default currency follows its country (EUR in the euro area; GBP, CHF, SEK, NOK, DKK, PLN, CZK seeded; else USD).
   "VAT number / Tax ID" field for EU clients. Letterhead shows "Telangana, India" instead of "Telangana (36)".
+- Invoice details block (06 Dec 2026): place of supply, currency and exchange rate are no longer printed
+  (currency/rate stay editable as edit-only rows; totals still show "Equivalent in INR @ rate"). Due date is
+  optional: invoices/proformas start without one unless the client has its own payment terms; quotations keep
+  "Valid until" = 30 days; copies and recurring drafts follow the same rule. New email placeholder {{due_on}}.
+  The company-wide default payment terms setting was removed from the UI (column kept, unused).

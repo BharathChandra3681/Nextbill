@@ -48,6 +48,8 @@ export function documentVars(v: DocumentView, outstandingMinor: number | null): 
     doc_number: d.number ?? '',
     issue_date: longDate(d.issueDate),
     due_date: longDate(d.dueDate),
+    // ", due on 05 Jan 2027", or nothing when the bill has no due date.
+    due_on: d.dueDate ? `, due on ${longDate(d.dueDate)}` : '',
     total: formatMoney(d.totalMinor, cur),
     outstanding: formatMoney(outstandingMinor ?? d.totalMinor, cur),
     currency: d.currency,

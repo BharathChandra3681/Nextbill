@@ -311,7 +311,8 @@ The editor is an A4 sheet that looks exactly like the final PDF. The user clicks
 2. **Title:** "TAX INVOICE", "QUOTATION", "PROFORMA INVOICE" or "CREDIT NOTE". Foreign invoices add the subtitle "Export of Services".
 3. **Bill To** (left) and **invoice details** (right):
    - Invoice No. shows "Assigned on issue" while draft.
-   - Also: date, due date, PO number, project, place of supply, currency, and the exchange rate when the currency isn't INR.
+   - Also: date, due date (optional, printed only when set), PO number, project.
+   - Place of supply, currency and exchange rate are **not** printed in the details block. Currency and exchange rate are edited there (shown only while editing); the totals show "Equivalent in INR @ rate" for foreign documents. Place of supply is still stored on the document and used in reports.
 4. **Line items table** with columns # · Description · SAC · Qty/Hrs · Unit · Rate · Amount. The description holds a title line plus optional detail lines.
 5. **Tax summary by SAC and rate** (taxable value, CGST/SGST or IGST) for domestic and `export_igst` documents.
 6. **Totals block** (right): Subtotal, Discount, Taxable value, CGST/SGST or IGST, Round off, **Total**. Foreign documents add "Equivalent in INR @ rate".
@@ -325,7 +326,7 @@ The editor is an A4 sheet that looks exactly like the final PDF. The user clicks
 
 - **Look of fields:** every editable spot is a borderless input on the paper. Hover shows a faint dotted underline, focus a light highlight. Empty fields show grey placeholder text ("Client name", "Describe the work…") that never prints.
 - **Bill To:**
-  - Typing a name shows an autocomplete of saved clients. Picking one fills the address, GSTIN, state/country, currency, payment terms and email.
+  - Typing a name shows an autocomplete of saved clients. Picking one fills the address, GSTIN, state/country, currency, the due date (only if the client has its own payment terms) and email.
   - Unknown text offers "+ Add as new client", which opens a small inline popover (name, domestic/foreign, state or country, GSTIN or tax ID, email) without leaving the page.
 - **Line description:** autocompletes from services **and** this client's rate-card roles. Picking one fills SAC, unit, rate and line kind. Free text is always allowed.
 - **Line kind:** a small chip (Service / Staff / Milestone / Reimbursement) appears on hover and reveals that kind's extra fields inline: resource name, period, overtime, deductions, milestone picker, taxable toggle.
@@ -335,7 +336,8 @@ The editor is an A4 sheet that looks exactly like the final PDF. The user clicks
   - Shift+Enter adds a detail line inside the description.
   - Rows reorder with a drag handle and delete with a hover ×.
 - **Calculated cells** (amount, tax, totals, words) update as you type. They are visibly not editable (muted text, no hover).
-- **Currency:** changing it in the details block updates every symbol and the words. A non-INR currency reveals the exchange-rate field.
+- **Currency:** changing it in the details block (an edit-only row, not printed) updates every symbol and the words. A non-INR currency reveals the exchange-rate field, also edit-only.
+- **Due date:** optional. New invoices and proformas start without one; picking a client with its own payment terms fills it. Quotations default "Valid until" to 30 days. Invoices without a due date are never overdue and get no automatic reminders.
 - **Warnings:** problems show as a soft red underline with a tooltip, never a blocking popup. The Issue button shows a count ("2 things to fix") and lists them on click.
 - **Autosave:** drafts save automatically 1.5 s after typing stops, and on blur, with a "Saved" indicator. Ctrl+Z / Ctrl+Y undo and redo within the session.
 
@@ -417,7 +419,7 @@ Issued documents are emailed straight from the app, as PDF attachments, from the
 
 ### Template placeholders
 
-`{{client_name}}` `{{contact_name}}` `{{doc_type}}` `{{doc_number}}` `{{issue_date}}` `{{due_date}}` `{{total}}` `{{outstanding}}` `{{currency}}` `{{project_name}}` `{{period}}` `{{company_name}}` `{{bank_details}}`
+`{{client_name}}` `{{contact_name}}` `{{doc_type}}` `{{doc_number}}` `{{issue_date}}` `{{due_date}}` `{{due_on}}` (", due on 05 Jan 2027", or empty when there is no due date) `{{total}}` `{{outstanding}}` `{{currency}}` `{{project_name}}` `{{period}}` `{{company_name}}` `{{bank_details}}`
 
 Amounts are inserted already formatted with the currency, for example `$7,560.00` or `₹1,06,250.00`. Unknown placeholders are left visible so mistakes are obvious.
 

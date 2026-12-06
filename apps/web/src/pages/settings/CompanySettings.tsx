@@ -7,7 +7,7 @@ import { useCompany } from '@/lib/queries';
 import type { Company } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Field, Input, Textarea } from '@/components/ui/input';
+import { Field, Textarea } from '@/components/ui/input';
 import { CompanyProfileForm, ImageUpload } from '@/components/forms/CompanyProfileForm';
 
 export function CompanySettings() {
@@ -69,13 +69,6 @@ function DefaultsForm({ company }: { company: Company }) {
   });
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <Field
-        label="Payment terms (days)"
-        error={formState.errors.defaultPaymentTermsDays?.message}
-        className="max-w-48"
-      >
-        <Input type="number" min={0} {...register('defaultPaymentTermsDays', { valueAsNumber: true })} />
-      </Field>
       <Field label="Default notes (printed on every document, editable per document)">
         <Textarea rows={3} {...register('defaultNotes')} />
       </Field>

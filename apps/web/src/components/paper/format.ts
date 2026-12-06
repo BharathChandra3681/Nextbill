@@ -1,11 +1,4 @@
-import {
-  formatMoney,
-  formatQty,
-  OUTSIDE_INDIA_CODE,
-  stateName,
-  UNIT_LABELS,
-  type CurrencyInfo,
-} from '@billing/shared';
+import { formatMoney, formatQty, UNIT_LABELS, type CurrencyInfo } from '@billing/shared';
 import type { PaperLine } from './types';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -27,12 +20,6 @@ export function formatPeriod(start: string | null, end: string | null): string {
   if (a.y === b.y && a.m === b.m) return `${a.d}–${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
   if (a.y === b.y) return `${a.d} ${MONTHS[a.m - 1]} – ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
   return `${a.d} ${MONTHS[a.m - 1]} ${a.y} – ${b.d} ${MONTHS[b.m - 1]} ${b.y}`;
-}
-
-export function placeOfSupplyLabel(code: string | null): string {
-  if (!code) return '';
-  if (code === OUTSIDE_INDIA_CODE) return 'Outside India (96)';
-  return `${stateName(code)} (${code})`;
 }
 
 export function unitLabel(unit: string, qty?: string): string {

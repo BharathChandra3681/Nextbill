@@ -5,7 +5,7 @@ import { HttpError, conflict } from '../lib/errors';
 import { logActivity } from './activity';
 import { saveDraft } from './documents';
 import { draftFromDb } from './issue';
-import { getCompany } from './settings';
+import { dueDateFor } from './copy';
 import { indiaToday } from './reminders';
 
 /** Next date with the given day of month on or after `from` (day clamped to the month's length). */
@@ -76,16 +76,12 @@ export async function runRecurring(today = indiaToday()): Promise<string[]> {
     .where(and(eq(recurringSchedules.isActive, true), lte(recurringSchedules.nextRunDate, today)))
     .orderBy(asc(recurringSchedules.nextRunDate));
   const created: string[] = [];
-  const company = await getCompany();
   for (const s of due) {
     const runDate = s.nextRunDate;
     const period = previousMonth(runDate);
     const template = await draftFromDb(s.templateDocumentId);
     const [client] = await db.select().from(clients).where(eq(clients.id, s.clientId));
-    const terms = client?.paymentTermsDays ?? company?.defaultPaymentTermsDays ?? 15;
-    const dueDate = new Date(Date.parse(`${runDate}T00:00:00Z`) + terms * 86400000)
-      .toISOString()
-      .slice(0, 10);
+    const dueDate = dueDateFor(template.docType, runDate, client?.paymentTermsDays ?? null);
     const id = await db.transaction(async (tx) => {
       const newId = await saveDraft(tx, null, {
         ...template,

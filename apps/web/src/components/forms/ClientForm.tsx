@@ -172,7 +172,7 @@ export function ClientForm({ client, onDone }: { client?: Client | null; onDone:
         <Field
           label="Payment terms (days)"
           error={e.paymentTermsDays?.message}
-          hint="Empty = company default"
+          hint="Fills the invoice due date. Empty = no due date (you can still set one per invoice)."
         >
           <Input
             type="number"

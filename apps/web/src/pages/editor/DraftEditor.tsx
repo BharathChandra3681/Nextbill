@@ -14,7 +14,7 @@ import type {
   PaperLine,
 } from '@/components/paper/types';
 import type { Client } from '@/lib/types';
-import { addDays, newPaperDoc } from './defaults';
+import { dueDateForClient, newPaperDoc } from './defaults';
 import { historyReducer, withNextLine } from './history';
 import { applyOption, buildLineOptions, milestoneAmount, milestoneLabel } from './options';
 import type { ClientDetail, EditorContextResponse, ProjectDetail } from './types';
@@ -239,7 +239,6 @@ export function DraftEditor({
       const c = detail.client;
       setClientQuery(c.displayName);
       apply((d) => {
-        const terms = c.paymentTermsDays ?? company.defaultPaymentTermsDays;
         const cur = editorCtx.currencies.find((x) => x.code === c.defaultCurrency);
         const sameCurrency = d.currency === c.defaultCurrency;
         return {
@@ -256,14 +255,11 @@ export function DraftEditor({
                   ? String(Number(cur.lastExchangeRate))
                   : '',
           bankAccountId: d.bankAccountId,
-          dueDate:
-            d.docType === 'credit_note' || !d.issueDate
-              ? d.dueDate
-              : addDays(d.issueDate, d.docType === 'quotation' ? 30 : terms),
+          dueDate: dueDateForClient(d, c.paymentTermsDays),
         };
       });
     },
-    [apply, company.defaultPaymentTermsDays, editorCtx, qc],
+    [apply, editorCtx, qc],
   );
 
   const setProject = useCallback(

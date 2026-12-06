@@ -17,7 +17,7 @@ import { fmtDate } from '@/lib/utils';
 import { Autocomplete } from './Autocomplete';
 import { useEditApi, type QuickClientInput } from './edit-api';
 import { PArea, PDate, PMoney, PSelect, PText, useEditable } from './fields';
-import { formatPeriod, placeOfSupplyLabel, rateLabel, trimRate } from './format';
+import { formatPeriod, rateLabel, trimRate } from './format';
 import type { PaperContext, PaperDoc } from './types';
 
 const NUMBER_LABEL: Record<string, string> = {
@@ -418,64 +418,54 @@ function Details({ doc, ctx }: { doc: PaperDoc; ctx: PaperContext }) {
             </dd>
           </>
         )}
-        {ctx.placeOfSupply && (
+        {/* Currency and exchange rate are edited here but not printed; the totals show the INR equivalent. */}
+        {canEdit && (
           <>
-            <dt>Place of supply</dt>
-            <dd>{placeOfSupplyLabel(ctx.placeOfSupply)}</dd>
+            <dt className="paper-editonly" title="Shown while editing only, not printed">
+              Currency
+            </dt>
+            <dd>
+              <PSelect
+                value={doc.currency}
+                onChange={api!.setCurrency}
+                options={api!.currencies.map((c) => ({ value: c.code, label: c.code }))}
+                tabIndex={-1}
+                aria-label="Currency"
+              />
+            </dd>
           </>
         )}
-        <dt>Currency</dt>
-        <dd>
-          <PSelect
-            value={doc.currency}
-            onChange={canEdit ? api!.setCurrency : undefined}
-            options={(canEdit ? api!.currencies : [{ code: doc.currency }]).map((c) => ({
-              value: c.code,
-              label: c.code,
-            }))}
-            tabIndex={-1}
-            aria-label="Currency"
-          />
-        </dd>
-        {!isInr && (
+        {canEdit && !isInr && (
           <>
-            <dt>Exchange rate</dt>
+            <dt className="paper-editonly" title="Shown while editing only, not printed">
+              Exchange rate
+            </dt>
             <dd>
-              {canEdit ? (
-                <span style={{ display: 'flex', gap: '1mm', alignItems: 'baseline' }}>
-                  1 {doc.currency} = ₹
-                  <PText
-                    value={doc.exchangeRate}
-                    onChange={(v) => set!('exchangeRate', v.replace(/[^\d.]/g, ''))}
-                    placeholder="84.00"
-                    problem="exchangeRate"
-                    aria-label="Exchange rate"
-                    className="inline"
-                    style={{ width: '18mm' }}
-                    dataField="exchangeRate"
-                  />
-                </span>
-              ) : (
-                <span className="pf">
-                  1 {doc.currency} = ₹{trimRate(doc.exchangeRate)}
-                </span>
-              )}
+              <span style={{ display: 'flex', gap: '1mm', alignItems: 'baseline' }}>
+                1 {doc.currency} = ₹
+                <PText
+                  value={doc.exchangeRate}
+                  onChange={(v) => set!('exchangeRate', v.replace(/[^\d.]/g, ''))}
+                  placeholder="84.00"
+                  problem="exchangeRate"
+                  aria-label="Exchange rate"
+                  className="inline"
+                  style={{ width: '18mm' }}
+                  dataField="exchangeRate"
+                />
+              </span>
             </dd>
-            {showRow(doc.exchangeRateNote) && (
-              <>
-                <dt />
-                <dd>
-                  <PText
-                    value={doc.exchangeRateNote}
-                    onChange={set && ((v) => set('exchangeRateNote', v))}
-                    placeholder="Rate source, e.g. RBI reference rate"
-                    className="paper-line-sub"
-                    tabIndex={-1}
-                    aria-label="Exchange rate note"
-                  />
-                </dd>
-              </>
-            )}
+            <dt />
+            <dd>
+              <PText
+                value={doc.exchangeRateNote}
+                onChange={(v) => set!('exchangeRateNote', v)}
+                placeholder="Rate source, e.g. RBI reference rate"
+                className="paper-line-sub"
+                tabIndex={-1}
+                aria-label="Exchange rate note"
+              />
+            </dd>
           </>
         )}
         {showRow(doc.reference) && (

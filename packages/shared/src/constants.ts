@@ -204,6 +204,7 @@ export const EMAIL_PLACEHOLDERS = [
   'doc_number',
   'issue_date',
   'due_date',
+  'due_on',
   'total',
   'outstanding',
   'currency',
