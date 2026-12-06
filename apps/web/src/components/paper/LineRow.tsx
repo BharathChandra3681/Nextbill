@@ -136,7 +136,6 @@ export function LineRow({
             ariaLabel={`Line ${index + 1} description`}
             bindEl={reg('title')}
             dataField={p('title')}
-            showAllWhenEmpty={false}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && e.shiftKey) {
                 e.preventDefault();

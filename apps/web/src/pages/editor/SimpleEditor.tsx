@@ -188,7 +188,6 @@ export function SimpleEditor({
                         ariaLabel={`Line ${i + 1} description`}
                         className={input}
                         problem={problems[`lines.${i}.title`]}
-                        showAllWhenEmpty={false}
                       />
                     </div>
                     {!isBlank(l) && (

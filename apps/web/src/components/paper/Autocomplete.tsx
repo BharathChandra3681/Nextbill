@@ -5,7 +5,10 @@ export type Option = { id: string; label: string; sub?: string; group?: string }
 
 /**
  * Paper-styled combobox: free text is always allowed; matching options appear below.
+ * With `showAllWhenEmpty`, the whole list opens as soon as the field is focused or clicked.
  * ArrowUp/Down move, Enter picks the highlighted option, Escape closes.
+ * While the field is empty nothing is highlighted until an arrow key is pressed, so Enter on an
+ * empty field keeps its normal meaning (next field / new row) instead of picking the first item.
  */
 export function Autocomplete({
   value,
@@ -39,12 +42,13 @@ export function Autocomplete({
   autoFocus?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  // -1 = nothing highlighted
+  const [active, setActive] = useState(-1);
   const blurTimer = useRef<number | undefined>(undefined);
 
   const matches = useMemo(() => {
     const q = value.trim().toLowerCase();
-    if (!q) return showAllWhenEmpty ? options.slice(0, 30) : [];
+    if (!q) return showAllWhenEmpty ? options.slice(0, 100) : [];
     const words = q.split(/\s+/);
     return options
       .filter((o) => words.every((w) => `${o.label} ${o.sub ?? ''}`.toLowerCase().includes(w)))
@@ -79,11 +83,19 @@ export function Autocomplete({
         onChange={(e) => {
           onChange(e.target.value);
           setOpen(true);
-          setActive(0);
+          setActive(e.target.value.trim() ? 0 : -1);
         }}
         onFocus={() => {
           window.clearTimeout(blurTimer.current);
           setOpen(true);
+          setActive(value.trim() ? 0 : -1);
+        }}
+        onMouseDown={() => {
+          // Clicking an already-focused field (e.g. after Escape) opens the list again.
+          if (!open) {
+            setOpen(true);
+            setActive(value.trim() ? 0 : -1);
+          }
         }}
         onBlur={() => {
           blurTimer.current = window.setTimeout(() => setOpen(false), 150);
@@ -99,7 +111,7 @@ export function Autocomplete({
             setActive((a) => Math.max(a - 1, 0));
             return;
           }
-          if (showList && e.key === 'Enter' && !e.shiftKey && matches[active] && value.trim()) {
+          if (showList && e.key === 'Enter' && !e.shiftKey && active >= 0 && matches[active]) {
             e.preventDefault();
             pick(matches[active]!);
             return;
